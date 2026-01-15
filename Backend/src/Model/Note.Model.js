@@ -20,14 +20,21 @@ const NoteSchema = new mongoose.Schema({
     },
 
     isArchived: {
-        type:Boolean
+        type:Boolean,
+        default:false
     },
 
     isPinned: {
-        type:Boolean
+        type:Boolean,
+        default:false
     },
 
     tags: {
-        type:String
+        type:[String],
+        default:[]
     }
 },{timestamps:true})
+
+const Note = mongoose.model("Note",NoteSchema);
+
+export default Note;

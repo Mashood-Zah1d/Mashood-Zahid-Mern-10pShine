@@ -1,7 +1,6 @@
 import app from "./app.js";
 import dbConnect from "./Database/DbConnection.js";
-import dotenv from 'dotenv'
-
+import dotenv from 'dotenv';
 dotenv.config();
 
 

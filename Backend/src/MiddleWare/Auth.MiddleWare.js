@@ -1,12 +1,15 @@
 import User from "../Model/User.Model.js";
 import ApiError from "../Utils/ApiError.js";
+import { asyncFunction } from "../Utils/AsyncFunction.js";
 import jwt from 'jsonwebtoken';
 
-export const verifyJwt = asyncFuction(async (req,res,next)=>{
+export const verifyJwt = asyncFunction(async (req,res,next)=>{
    try {
-    const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ","")
+    const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ","");
+    console.log(token);
+    
      if (!token) {
-         throw new apiError(401,"Unauthorized User");  
+         throw new ApiError(401,"Unauthorized User");  
      }
      
     const decodeToken= jwt.verify(token,process.env.ACCESS_TOKEN_SECRET_KEY)
