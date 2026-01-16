@@ -1,8 +1,9 @@
-import { asyncFuction } from "../Utils/AsyncFunction.js";
+import { asyncFunction } from "../Utils/AsyncFunction.js";
 import User from "../Model/User.Model.js";
 import ApiError from "../Utils/ApiError.js";
 import ApiResponse from "../Utils/ApiResponse.js";
 import { uploadonCloudinary } from "../Utils/Cloudinary.js";
+import { trusted } from "mongoose";
 
 const GenerateToken = async (userId) => {
   try {
@@ -11,8 +12,9 @@ const GenerateToken = async (userId) => {
       throw new Error("User not found");
     }
 
-    const accessToken = user.GenerateAccessToken();
-    const refreshToken = user.GenerateRefreshToken();
+    const accessToken = await user.GenerateAccessToken();
+    
+    const refreshToken = await user.GenerateRefreshToken();
 
     user.refreshToken = refreshToken;
 
@@ -103,12 +105,81 @@ export const Login = async (req,res) => {
 
     const options = {
         httpOnly:true,
-        secure:true
+        secure:false
     };
      const loggedinUser = await User.findById(isUser._id).select(" -refreshToken -password");
 
     return res.status(200)
-    .cookie("accessToken",accessToken)
-    .cookie("refreshToken",refreshToken)
+    .cookie("accessToken",accessToken,options)
+    .cookie("refreshToken",refreshToken,options)
     .json(new ApiResponse(200,loggedinUser,"User Logged In Successfully!"));
 }
+export const Logout = async (req,res) => {
+    const user = await User.findByIdAndUpdate(req.user._id,
+    {
+        $set: {
+            refreshToken: "undefined"
+        }
+        
+     } ,
+        {
+            new:true
+        }
+    )
+     const options = {
+        httpOnly: true,
+        secure: false
+    }
+
+    return res.status(200)
+        .clearCookie("accessToken", options)
+        .clearCookie("refreshToken", options)
+        .json(new ApiResponse(200, {}, "User Logged Out"))
+}
+
+export const ChangePassword = asyncFunction(async (req,res)=>{
+   // Take OldPassword And NewPassword
+   // Check If User is LoggedIn And Authorized
+   // Check If Old Password Is Correct
+   // Update New Password 
+   // Return Response
+
+   const {oldPassword,newPassword} = req.body;
+   
+   const user = await User.findById(req.user._id);
+
+   if (!user) {
+     throw new ApiError(401,"unAuthorized");
+   }
+
+   const isPasswordCorrect = await user.isPasswordCorrect(oldPassword);
+
+   if(!isPasswordCorrect){
+      throw new ApiResponse(400,"Incorrect Password!");
+   }
+   
+   user.password = newPassword;
+   user.save({validateBeforeSave:false});
+
+   res.status(200).json(new ApiResponse(200,{},"Password Has Been Changed"));
+})
+
+export const ForgotPassword = asyncFunction(async (req,res)=>{
+     //Email Will Come Throught Body
+     // Check Email Is Provided
+     // Find User Exists On That Email
+     // If User Exist Send A Code On Email
+       const {email} = req.body;
+       
+       if(!email){
+        throw new ApiError(401,"Please Enter Email")
+       }
+
+       const user = await User.findOne(email);
+
+       if(!user){
+        throw new ApiError(401,"User Not Found.Please Enter Correct Email !");
+       }
+       
+
+})
