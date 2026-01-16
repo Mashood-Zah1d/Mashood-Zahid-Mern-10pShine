@@ -19,6 +19,11 @@ const NoteSchema = new mongoose.Schema({
         required:true
     },
 
+    isPublic: {
+        type:Boolean,
+        default:false
+    },
+    
     isArchived: {
         type:Boolean,
         default:false

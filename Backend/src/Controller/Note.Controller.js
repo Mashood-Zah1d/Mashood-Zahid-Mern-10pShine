@@ -17,7 +17,10 @@ export const CreateNote = asyncFunction(async (req,res)=>{
     }
     const user = req.user;
 
-   const result=await Note.create({title,content,tags,userId:user._id});
+   const result=await Note.create({title,content,tags,userId:user._id,isPublic: false });
+
+   console.log(result);
+   
 
    return res.status(200).json(new ApiResponse(201,result,"Note Created SucessFully"));
 });
@@ -81,7 +84,7 @@ export const isArchived = asyncFunction(async (req,res)=>{
    }
 
     note.isArchived = !note.isArchived;
-    note.save({validateBeforeSave:false});
+    await note.save({validateBeforeSave:false});
     
     
     return res.status(200).json(new ApiResponse(200,note,"note is Archived/unArchived Successfully"))
@@ -102,9 +105,56 @@ export const isPinned = asyncFunction(async (req,res)=>{
    }
 
     note.isPinned = !note.isPinned;
-    note.save({validateBeforeSave:false});
+    await note.save({validateBeforeSave:false});
     
     return res.status(200).json(new ApiResponse(200,note,"note is Pin/unPin Successfully"));
+})
+
+export const isPublic = asyncFunction(async (req,res)=>{
+   const id = req.query.id;
+   
+   if(!id){
+    throw new ApiError(400,"Incomplete Info Passed!");
+   }
+
+   const note = await Note.findById(id);
+
+   if(!note){
+    throw new ApiError(404,"Note Not Found!");
+   }
+
+    note.isPublic = !note.isPublic;
+    await note.save({validateBeforeSave:false});
+    
+    return res.status(200).json(new ApiResponse(200,note,"note is Private/Public Successfully"));
+})
+
+export const showPublicNote = asyncFunction(async (req,res)=>{
+    const publicNotes = await Note.find(
+        {
+            userId : req.user._id,
+            isPublic:true
+        }
+    )
+    
+    if(!publicNotes){
+        throw new ApiError(404,"No Archived Notes Found");
+    }
+    return res.status(200).json(new ApiResponse(200,publicNotes,"Public Notes"));
+})
+
+export const showPrivateNote = asyncFunction(async (req,res)=>{
+    const privateNotes = await Note.find(
+        {
+            userId : req.user._id,
+            isPublic:false
+        }
+    )
+    
+    if(!privateNotes){
+        throw new ApiError(404,"No Archived Notes Found");
+    }
+    return res.status(200).json(new ApiResponse(200,publicNotes,"Public Notes"));
 })
 
 export const showArchived = asyncFunction(async (req,res)=>{
