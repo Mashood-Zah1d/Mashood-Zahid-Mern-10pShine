@@ -31,41 +31,39 @@ function VerifyCode() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient from-indigo-500 to-purple-500 p-4">
-      <Container>
-        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md mx-auto">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4 text-center">
-            Verify Code
-          </h2>
-          <p className="text-gray-600 mb-6 text-center">
-            Enter the 6-digit code sent to <strong>{email}</strong>
-          </p>
+    <div className="flex items-center justify-center min-h-[50vh] py-10">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-gray-100 p-8">
+        <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">
+          Verify Code
+        </h2>
+        <p className="text-gray-500 mb-6 text-center text-sm">
+          Enter the 6-digit code sent to <strong>{email}</strong>
+        </p>
 
-          {error && (
-            <p className="text-red-500 mb-4 text-center">{error}</p>
-          )}
+        {error && (
+          <div className="bg-red-50 text-red-600 px-4 py-3 rounded-lg mb-6 text-sm">
+            {error}
+          </div>
+        )}
 
-          <form onSubmit={handleSubmit(verifycode)} className="space-y-4">
-            <Input
-              label="Verification Code"
-              type="number"
-              placeholder="Enter 6-digit code"
-              {...register('code', { required: true })}
-              className="w-full border border-gray-300 rounded-lg p-2"
-            />
+        <form onSubmit={handleSubmit(verifycode)} className="space-y-4">
+          <Input
+            label="Verification Code"
+            type="number"
+            placeholder="000000"
+            {...register('code', { required: true })}
+            className="tracking-widest text-center"
+          />
 
-            <Button
-              type="submit"
-              className="w-full"
-              bgColor="bg-indigo-600"
-              textColor="text-white"
-              disabled={loading}
-            >
-              {loading ? 'Verifying...' : 'Verify Code'}
-            </Button>
-          </form>
-        </div>
-      </Container>
+          <Button
+            type="submit"
+            className="w-full shadow-lg shadow-indigo-500/30"
+            disabled={loading}
+          >
+            {loading ? 'Verifying...' : 'Verify Code'}
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }
