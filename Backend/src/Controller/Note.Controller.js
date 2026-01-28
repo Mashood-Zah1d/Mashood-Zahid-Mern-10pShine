@@ -10,14 +10,14 @@ export const CreateNote = asyncFunction(async (req,res)=>{
     // make database entry 
     // if any error return the error 
     // else return successful result 
-    const {title,content,tags} = req.body;
+    const {title,content,tags,isPublic} = req.body;
 
     if(!(title&&content)){
         throw new ApiError(400,"Please Provide Complete Details");
     }
     const user = req.user;
 
-   const result=await Note.create({title,content,tags,userId:user._id,isPublic: false });
+   const result=await Note.create({title,content,tags,userId:user._id,isPublic});
 
    console.log(result);
    
@@ -44,28 +44,51 @@ export const  getEditNoteInfo = asyncFunction(async (req,res)=>{
    if(!note){
     throw new ApiError(404,"Unable To Find User Node");
    }
+    console.log(note);
+    
+   return res.status(200).json(new ApiResponse(200,note,"Note Found SuccessFully"));
+});
+
+export const  getNoteById = asyncFunction(async (req,res)=>{
+   //Get Note Id From Frontend As Url Parameter
+   // Check If We recived The Id
+   //If Id Found Search For The Note
+   //If No Note Found That Id Throw Error
+   //If Note Found Return Data
+    const id = req.query.id;
+   console.log(id);
+   
+   if(!id)
+    {
+        throw new ApiError(400,"Invalid Information Passed");
+    }
+
+   const note = await Note.findById(id);
+   
+   
+   if(!note){
+    throw new ApiError(404,"Unable To Find User Node");
+   }
     
    return res.status(200).json(new ApiResponse(200,note,"Note Found SuccessFully"));
 });
 
 export const editNoteInfo = asyncFunction(async(req,res)=>{
-    const {id,title,content,tags} = req.body;
-
-    if(!(id||title||content||tags)){
+    const {id,title,content,tags,isPublic} = req.body;
+     console.log(isPublic);
+     
+    if(!(id||title||content||tags||isPublic)){
         throw new ApiError(400,"Atleast One Change Required To Edit!");
     }
     
     const note = await Note.findById(id);
 
     if(!note){
-        throw new Api(400,"Unable To Find Note!");
+        throw new ApiError(400,"Unable To Find Note!");
     }
     
-    if(!(note.title!==title || note.content!==content )){
-        throw new ApiError(400,"Atleast One Change Is Required To Edit");
-    }
 
-    const result = await Note.findByIdAndUpdate(id,{title,content,tags});
+    const result = await Note.findByIdAndUpdate(id,{title,content,tags,isPublic});
     
     return res.status(200).json(new ApiResponse(200,result,"Note Edited SucessFully"));
 })
@@ -154,7 +177,7 @@ export const showPrivateNote = asyncFunction(async (req,res)=>{
     if(!privateNotes){
         throw new ApiError(404,"No Archived Notes Found");
     }
-    return res.status(200).json(new ApiResponse(200,publicNotes,"Public Notes"));
+    return res.status(200).json(new ApiResponse(200,privateNotes,"Private Notes"));
 })
 
 export const showArchived = asyncFunction(async (req,res)=>{
@@ -172,9 +195,7 @@ export const showArchived = asyncFunction(async (req,res)=>{
 })
 
 export const getAllNote = asyncFunction(async(req,res)=>{
-    const AllPost = await Note.find(
-        {userId : req.user._id}
-    );
+    const AllPost = await Note.find();
 
     if(!AllPost){
     throw new ApiError(404,"No Note Found !!");

@@ -32,6 +32,14 @@ const UserSchema = new mongoose.Schema({
     },
     refreshToken: {
         type:String
+    },
+    resetCode: {
+    type: Number,      
+    default:null   
+    },
+    resetCodeExpires: {     
+    type: Date,     
+    default:null      
     }
 },{timestamps:true});
 
