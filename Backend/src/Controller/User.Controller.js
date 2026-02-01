@@ -35,9 +35,10 @@ export const Signup = async (req, res) => {
   // Photo Send To Cloudinary
   // Create a new User 
   // Return Response If All ok
-
+  console.log(req.body);
+  
   const { username, fullname, email, password } = req.body;
-
+   
   if ([username, fullname, email, password].some((feild) => feild.trim() === "")) {
     throw new ApiError(400, "Incomplete Information Provided");
   }
@@ -52,6 +53,10 @@ export const Signup = async (req, res) => {
 
   let profilepic = req.files?.profilepic[0].path;
 
+  if (!profilepic) {
+    throw new ApiError(400, "Profile Pic Dosent Exist");
+  }
+
   profilepic = await uploadonCloudinary(profilepic);
 
   if (!profilepic) {
@@ -63,7 +68,7 @@ export const Signup = async (req, res) => {
     email,
     Fullname: fullname,
     password,
-    profilepic
+    avatar: profilepic
   });
 
   const createdUser = await User.findOne({ _id: user._id }).select("-password -refreshToken")
