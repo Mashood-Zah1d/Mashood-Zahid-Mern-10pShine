@@ -1,60 +1,61 @@
 import React, { useEffect, useState } from "react";
 import { getAllNotes } from "../Service/Note.Service";
-import { Container, NoteCard as NoteCardComponent } from "../Components/index";
+import { Container, NoteCard as NoteCardComponent } from "../Components";
 
 function AllNote() {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch all notes on mount
   useEffect(() => {
-    const fetchNotes = async () => {
-      try {
-        const data = await getAllNotes();
-        if (data) {
-          setNotes(data.data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch notes:", error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchNotes();
   }, []);
 
+  const fetchNotes = async () => {
+    setLoading(true);
+    try {
+      const res = await getAllNotes();
+      if (res?.data) setNotes(res.data);
+    } catch (error) {
+      console.error("Failed to fetch notes:", error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const sortedNotes = [...notes].sort(
+    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+  );
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-gray-500">
+      <div className="min-h-screen flex items-center justify-center text-gray-400 bg-gray-900">
         Loading notes...
       </div>
     );
   }
 
-  if (notes.length === 0) {
+  if (!notes.length) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-gray-500">
+      <div className="min-h-screen flex items-center justify-center text-gray-400 bg-gray-900">
         No notes found.
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 py-10">
+    <div className="min-h-screen bg-gray-900 py-10 px-4">
       <Container>
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">All Notes</h1>
+        <h1 className="text-3xl font-bold text-white mb-6">
+          All Notes
+        </h1>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {notes?.map((note) => (
+          {sortedNotes.map((note) => (
             <NoteCardComponent
               key={note._id}
-              title={note.title}
-              content={note.content}
-              tags={note.tags}
-              createdAt={note.createdAt}
-              isPinned={note.isPinned}
-              isArchived={note.isArchived}
-              _id={note._id}
+              {...note}
+              showPin={false}
+              showArchive={false}
             />
           ))}
         </div>

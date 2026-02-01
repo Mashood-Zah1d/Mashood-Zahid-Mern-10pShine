@@ -11,13 +11,12 @@ function NoteForm({ note }) {
     defaultValues: {
       title: note?.data?.title || "",
       content: note?.data?.content || "",
-      tags: note?.data?.tags ? note.data.tags.join(",") : "",
+      tags: note?.data?.tags ? note.data?.tags?.join(",") : "",
       isPublic: note?.data?.isPublic ? "true" : "false",
     },
   });
 
   const submit = async (data) => {
-    console.log(data.isPublic);
     
     const tagsArray = data.tags
       ? data.tags.split(",").map((tag) => tag.trim())
@@ -123,7 +122,7 @@ function NoteForm({ note }) {
                 bg-gradient-to-r from-indigo-700 via-indigo-600 to-purple-600
                 text-white font-semibold shadow-lg hover:shadow-xl hover:-translate-y-1 transition-transform duration-300"
             >
-              {note.data._id ? "Update Note" : "Create Note"}
+              {note?.data?._id ? "Update Note" : "Create Note"}
             </Button>
           </div>
         </form>

@@ -3,11 +3,14 @@ import { Container, LogoutBtn } from '../index';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { HiMenu, HiX } from 'react-icons/hi';
+import { FiChevronDown } from 'react-icons/fi';
 
 function Header() {
   const authStatus = useSelector(state => state.auth.authStatus);
+  const user = useSelector(state => state.auth.userData); // { username, avatar, email, etc. }
   const navigate = useNavigate();
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [profileMenu, setProfileMenu] = useState(false);
 
   const navItems = [
     { name: 'Home', slug: "/", active: true },
@@ -48,19 +51,57 @@ function Header() {
                     "
                   >
                     {item.name}
-                    <span className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-1 bg-indigo-400 rounded-full transition-all duration-300 group-hover:w-full"></span>
                   </button>
                 </li>
               ) : null
             )}
 
-            {authStatus && (
-              <li>
-                <LogoutBtn className="
-                  px-5 py-2 rounded-xl text-sm font-medium text-white
-                  hover:text-pink-100 hover:bg-pink-500/20
-                  transition-all duration-300
-                " />
+            {/* Profile Dropdown */}
+            {authStatus && user && (
+              <li className="relative">
+                <button
+                  onClick={() => setProfileMenu(!profileMenu)}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 transition-all duration-300"
+                >
+                  <img
+                    src={user.avatar && user.avatar.startsWith("http") ? user.avatar : "/default-avatar.png"}
+                    alt={user.username}
+                    className="w-8 h-8 rounded-full object-cover border border-gray-600"
+                  />
+                  <span className="text-white text-sm font-medium">{user.username}</span>
+                  <FiChevronDown className="text-white" />
+                </button>
+
+                {/* Dropdown Menu */}
+                {profileMenu && (
+                  <div className="absolute right-0 mt-2 w-48 bg-gray-800 border border-gray-700 rounded-xl shadow-xl flex flex-col py-2 z-50">
+                    
+                    <button
+                      className="px-4 py-2 text-sm text-white hover:bg-gray-700 transition-colors text-left w-full"
+                      onClick={() => {
+                        navigate('/profile-details'); // new details page
+                        setProfileMenu(false);
+                      }}
+                    >
+                      Details
+                    </button>
+
+                    <button
+                      className="px-4 py-2 text-sm text-white hover:bg-gray-700 transition-colors text-left w-full"
+                      onClick={() => {
+                        navigate('/change-password');
+                        setProfileMenu(false);
+                      }}
+                    >
+                      Change Password
+                    </button>
+
+                    <LogoutBtn
+                      className="px-4 py-2 text-sm text-white hover:bg-red-700/40 transition-colors text-left w-full"
+                      onClick={() => setProfileMenu(false)}
+                    />
+                  </div>
+                )}
               </li>
             )}
           </ul>
@@ -93,10 +134,34 @@ function Header() {
                   </li>
                 ) : null
               )}
-              {authStatus && (
-                <li>
-                  <LogoutBtn className="w-full text-left px-4 py-2 rounded-lg text-white hover:text-pink-100 hover:bg-pink-500/20 transition-all duration-300" />
-                </li>
+              {authStatus && user && (
+                <>
+                  <li>
+                    <button
+                      onClick={() => {
+                        navigate('/profile-details'); // details page mobile
+                        setMobileMenu(false);
+                      }}
+                      className="w-full text-left px-4 py-2 rounded-lg text-white hover:bg-gray-700 transition-all duration-300"
+                    >
+                      Details
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => {
+                        navigate('/change-password');
+                        setMobileMenu(false);
+                      }}
+                      className="w-full text-left px-4 py-2 rounded-lg text-white hover:bg-gray-700 transition-all duration-300"
+                    >
+                      Change Password
+                    </button>
+                  </li>
+                  <li>
+                    <LogoutBtn className="w-full text-left px-4 py-2 rounded-lg text-white hover:bg-red-700/40 transition-all duration-300" />
+                  </li>
+                </>
               )}
             </ul>
           )}

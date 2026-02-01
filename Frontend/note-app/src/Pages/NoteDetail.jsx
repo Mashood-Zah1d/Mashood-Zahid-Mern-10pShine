@@ -1,14 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getNoteById } from "../Service/Note.Service.js";
-import { FaEdit, FaShareAlt } from "react-icons/fa";
+import { useSelector } from "react-redux";
+import { getNoteById, deleteNote } from "../Service/Note.Service.js";
+import { FaEdit, FaShareAlt, FaTrash } from "react-icons/fa";
 
 function NoteDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
 
+  const userData = useSelector((state) => state.auth.userData);
+  const currentUserId = userData?._id;
+
   const [note, setNote] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     const fetchNote = async () => {
@@ -41,6 +46,27 @@ function NoteDetail() {
     );
   }
 
+  // ✅ check ownership
+  const isOwner =
+    currentUserId &&
+    note.userId &&
+    note.userId.toString() === currentUserId.toString();
+
+  // Delete handler
+  const handleDelete = async () => {
+    if (!window.confirm("Are you sure you want to delete this note?")) return;
+
+    try {
+      setDeleting(true);
+      await deleteNote(note._id);
+      navigate(-1); // go back after deletion
+    } catch (error) {
+      console.error("Failed to delete note:", error.message);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0a0e1f] via-[#0f172a] to-[#111827] px-4 py-12 text-gray-200">
       <div className="max-w-4xl mx-auto">
@@ -60,17 +86,37 @@ function NoteDetail() {
                 🌍 Public
               </span>
             )}
-            <button
-              onClick={() => navigate(`/edit-note/${note._id}`)}
-              className="p-2 rounded-full bg-indigo-600/20 hover:bg-indigo-500/40 transition text-white shadow-md"
-              title="Edit Note"
-            >
-              <FaEdit />
-            </button>
+
+            {/* Edit — only owner */}
+            {isOwner && (
+              <button
+                onClick={() => navigate(`/edit-note/${note._id}`)}
+                className="p-2 rounded-full bg-indigo-600/20 hover:bg-indigo-500/40 transition text-white shadow-md"
+                title="Edit Note"
+              >
+                <FaEdit />
+              </button>
+            )}
+
+            {/* Delete — only owner */}
+            {isOwner && (
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="p-2 rounded-full bg-red-600/20 hover:bg-red-500/40 transition text-white shadow-md"
+                title="Delete Note"
+              >
+                <FaTrash />
+              </button>
+            )}
+
+            {/* Share — everyone */}
             <button
               className="p-2 rounded-full bg-indigo-600/20 hover:bg-indigo-500/40 transition text-white shadow-md"
               title="Share Note"
-              onClick={() => navigator.clipboard.writeText(window.location.href)}
+              onClick={() =>
+                navigator.clipboard.writeText(window.location.href)
+              }
             >
               <FaShareAlt />
             </button>
@@ -85,14 +131,14 @@ function NoteDetail() {
             {note.title}
           </h1>
 
-          {/* Tags - left aligned */}
+          {/* Tags */}
           {note.tags?.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-6">
               {note.tags.map((tag, i) => (
                 <span
                   key={i}
                   className="px-3 py-1 rounded-full text-sm font-medium
-                    bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-600/30 cursor-pointer transition"
+                    bg-indigo-600/20 border border-indigo-500/30 text-indigo-300"
                 >
                   #{tag}
                 </span>
@@ -101,14 +147,10 @@ function NoteDetail() {
           )}
 
           {/* Content */}
-          <div className="space-y-6 text-gray-200">
-
-            <div
-              className="prose prose-invert prose-indigo max-w-none break-words leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: note.content }}
-            />
-
-          </div>
+          <div
+            className="prose prose-invert prose-indigo max-w-none break-words leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: note.content }}
+          />
         </div>
       </div>
     </div>

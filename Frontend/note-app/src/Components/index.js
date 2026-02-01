@@ -14,5 +14,5 @@ import Protected from "./Layout/authLayout.jsx"
 import ForgotPasswordEmail from "./ForgotPassword/ForgotPasswordEmail.jsx"
 import VerifyCode from "./ForgotPassword/VerifyCode.jsx"
 import ResetPassword from "./ForgotPassword/ResetPassword.jsx"
-
-export { Header, Footer, Container, LogoutBtn, Input, Button, RTE, Signup, Login, NoteCard, NoteForm, Protected, Select, ForgotPasswordEmail, VerifyCode, ResetPassword }
+import ChangePassword from "./ChangePassword/ChangePassword.jsx"
+export { Header, Footer, Container, LogoutBtn, Input, Button, RTE, Signup, Login, NoteCard, NoteForm, Protected, Select, ForgotPasswordEmail, VerifyCode, ResetPassword,ChangePassword }

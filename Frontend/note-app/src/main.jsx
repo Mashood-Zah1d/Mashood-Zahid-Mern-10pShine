@@ -15,7 +15,11 @@ import AllNote from "./Pages/AllNote.jsx";
 import AddNote from "./Pages/AddNote.jsx";
 import EditNote from "./Pages/EditNote.jsx";
 import NoteDetail from "./Pages/NoteDetail.jsx";
-
+import ChangePasswordPage from "./Pages/ChangePasswordPage.jsx";
+import UserDetail from "./Pages/UserDetail.jsx";
+import ForgotPasswordPage from "./Pages/ForgotPasswordPage.jsx";
+import VerifyCodePage from "./Pages/VerifyCodePage.jsx";
+import ResetPasswordPage from "./Pages/ResetPasswordPage.jsx";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -70,6 +74,46 @@ const router = createBrowserRouter([
         element: (
           <Protected authentication={true}>
             <EditNote />
+          </Protected>
+        ),
+      },
+      {
+        path: "/change-password",
+        element: (
+          <Protected authentication={true}>
+            <ChangePasswordPage/>
+          </Protected>
+        ),
+      },
+      {
+        path: "/profile-details",
+        element: (
+          <Protected authentication={true}>
+            <UserDetail/>
+          </Protected>
+        ),
+      },
+       {
+        path: "/forgot-password",
+        element: (
+          <Protected authentication={false}>
+            <ForgotPasswordPage/>
+          </Protected>
+        ),
+      },
+       {
+        path: "/verify-code",
+        element: (
+          <Protected authentication={false}>
+            <VerifyCodePage/>
+          </Protected>
+        ),
+      },
+      {
+        path: "/reset-password",
+        element: (
+          <Protected authentication={false}>
+            <ResetPasswordPage/>
           </Protected>
         ),
       },

@@ -1,17 +1,20 @@
 import axios from 'axios';
 import api from '../Api/api';
 
-export const Signup = async (username,fullname,email,password,profilepic) => {
-   try {
-    const user = await api.post("users/signup",{username,fullname,email,password,profilepic});
-    if(user.status !== "200"){
-      return user.message;
-    }
-    return user.data;
-   } catch (error) {
-    console.log(error.message);
-   }
-}
+export const Signup = async (formData) => {
+  try {
+    const res = await api.post("users/signup", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+
+    return res.data;  
+  } catch (error) {
+    throw new Error(error.response?.data?.message || error.message);
+  }
+};
+
 
 export const Login = async (data) => {
   try {
@@ -77,5 +80,16 @@ export const ResetPassword = async (email, code, newPassword) => {
   } catch (error) {
     console.log(error.message);
     throw error;
+  }
+};
+export const ChangePassword = async (oldPassword, newPassword) => {
+  try {
+    const res = await api.post(
+      "/users/change-password",
+      { oldPassword, newPassword },
+    );
+    return res.data; // 
+  } catch (err) {
+    throw new Error(err.response?.data?.message || err.message);
   }
 };
