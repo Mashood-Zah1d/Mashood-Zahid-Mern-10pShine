@@ -6,19 +6,19 @@ import { Signup as signupService } from "../../Service/User.Service";
 
 function Signup() {
   const navigate = useNavigate();
-  const { register, handleSubmit } = useForm();
+  const { register, handleSubmit, reset } = useForm();
 
-  // ✅ Single message state
   const [message, setMessage] = useState(null);
-  // { type: "success" | "error", text: string }
+  const [loading, setLoading] = useState(false);
 
   const signup = async (data) => {
     setMessage(null);
+    setLoading(true);
 
     try {
       const formData = new FormData();
-      formData.append("username", data.username);
       formData.append("fullname", data.fullname);
+      formData.append("username", data.username);
       formData.append("email", data.email);
       formData.append("password", data.password);
 
@@ -28,125 +28,135 @@ function Signup() {
 
       const res = await signupService(formData);
 
-      if (!res?.success) {
+      if (!res || res.success !== true) {
         throw new Error(res?.message || "Signup failed");
       }
 
-      setMessage({
-        type: "success",
-        text: "Account created successfully! Redirecting to login...",
-      });
-
+      setMessage({ type: "success", text: res.message });
+      reset();
       setTimeout(() => navigate("/login"), 1500);
     } catch (err) {
-      setMessage({
-        type: "error",
-        text: err.message || "Something went wrong",
-      });
+      setMessage({ type: "error", text: err.message });
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Optional auto-clear
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => setMessage(null), 4000);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setMessage(null), 4000);
+    return () => clearTimeout(t);
   }, [message]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-900 text-gray-100 font-sans antialiased px-4">
-      <div className="w-full max-w-md bg-gray-800 rounded-2xl shadow-2xl border border-gray-700 p-8 sm:p-10">
+    <div className="flex items-center justify-center min-h-screen bg-gray-900 px-4">
+      <div
+        className="
+          relative w-full max-w-md p-8 sm:p-10
+          rounded-3xl
+          bg-gradient-to-br from-[#0b1220] via-[#0f172a] to-[#020617]
+          border border-white/10
+          shadow-[0_30px_80px_-25px_rgba(0,0,0,0.9)]
+          transition-all duration-500
+          hover:shadow-indigo-500/20
+        "
+      >
 
-        {/* Heading */}
-        <div className="mb-8 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-white">
+        <div className="absolute inset-0 rounded-3xl bg-indigo-500/10 blur-2xl -z-10" />
+
+        <div className="text-center mb-10">
+          <h2 className="text-4xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-400 via-sky-400 to-purple-400 bg-clip-text text-transparent">
             Create Account
           </h2>
-          <p className="text-gray-400 mt-2 text-sm">
-            Join us and start organizing your thoughts
+          <p className="text-sm text-gray-400 mt-3">
+            Welcome aboard — let’s get you started 🚀
           </p>
         </div>
 
-        {/* Message */}
         {message && (
           <div
-            className={`px-4 py-3 rounded-lg mb-6 text-sm ${
+            className={`mb-6 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
               message.type === "success"
-                ? "bg-green-900/30 text-green-400"
-                : "bg-red-900/30 text-red-400"
+                ? "bg-emerald-500/10 text-emerald-400"
+                : "bg-rose-500/10 text-rose-400"
             }`}
           >
             {message.text}
           </div>
         )}
 
-        {/* Form */}
         <form
-          className="space-y-4"
           onSubmit={handleSubmit(signup)}
+          className="space-y-5"
           encType="multipart/form-data"
         >
           <Input
             label="Full Name"
-            type="text"
-            placeholder="e.g. John Doe"
+            placeholder="John Doe"
             {...register("fullname", { required: true })}
           />
 
           <Input
             label="Username"
-            type="text"
-            placeholder="e.g. johndoe123"
+            placeholder="john_doe"
             {...register("username", { required: true })}
           />
 
           <Input
             label="Email"
             type="email"
-            placeholder="name@example.com"
+            placeholder="you@example.com"
             {...register("email", { required: true })}
           />
 
           <Input
             label="Password"
             type="password"
-            placeholder="Create a strong password"
+            placeholder="••••••••"
             {...register("password", { required: true })}
           />
 
-          {/* Profile Pic */}
           <div className="space-y-1">
-            <label className="block text-sm font-medium text-gray-300">
+            <label className="text-xs font-medium text-gray-400">
               Profile Picture
             </label>
             <input
               type="file"
               {...register("profilepic")}
               className="
-                block w-full text-sm text-gray-400
+                block w-full text-xs text-gray-400
                 file:mr-4 file:py-2 file:px-4
-                file:rounded-full file:border-0
-                file:text-sm file:font-semibold
-                file:bg-indigo-900/40 file:text-indigo-300
-                hover:file:bg-indigo-900/60
+                file:rounded-xl file:border-0
+                file:bg-indigo-500/10 file:text-indigo-300
+                hover:file:bg-indigo-500/20
+                transition-all
               "
             />
           </div>
 
           <Button
             type="submit"
-            className="w-full py-3 mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/30 transition transform hover:-translate-y-0.5"
+            disabled={loading}
+            className="
+              w-full py-3 mt-6 rounded-2xl
+              font-semibold tracking-wide
+              bg-gradient-to-r from-indigo-500 via-sky-500 to-purple-500
+              hover:from-indigo-600 hover:via-sky-600 hover:to-purple-600
+              transition-all duration-300
+              hover:scale-[1.03] active:scale-[0.97]
+              shadow-lg shadow-indigo-500/30
+              disabled:opacity-60 disabled:cursor-not-allowed
+            "
           >
-            Sign Up
+            {loading ? "Creating Account..." : "Create Account"}
           </Button>
         </form>
 
-        {/* Login Link */}
         <p className="mt-8 text-center text-sm text-gray-400">
           Already have an account?{" "}
           <Link
             to="/login"
-            className="font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
+            className="font-semibold text-indigo-400 hover:text-indigo-300 transition"
           >
             Sign In
           </Link>

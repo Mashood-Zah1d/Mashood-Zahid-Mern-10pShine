@@ -6,17 +6,18 @@ import {
   toggleArchiveNote,
 } from "../Service/Note.Service";
 import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 
 function Home() {
   const [notes, setNotes] = useState([]);
-  const [activePanel, setActivePanel] = useState("my"); // "my" or "others"
+  const [activePanel, setActivePanel] = useState("my");
   const [searchQuery, setSearchQuery] = useState("");
-  const [filter, setFilter] = useState("latest"); // latest or edited
+  const [filter, setFilter] = useState("latest"); 
 
   const userData = useSelector((state) => state.auth.userData);
   const userId = userData?._id;
 
-  // Fetch notes from backend
+
   const fetchNotes = async () => {
     if (!userId) return;
     try {
@@ -31,7 +32,7 @@ function Home() {
     fetchNotes();
   }, [userId]);
 
-  // Pin/unpin handler
+  
   const handlePin = async (id) => {
     try {
       const res = await togglePinNote(id);
@@ -47,7 +48,6 @@ function Home() {
     }
   };
 
-  // Archive/unarchive handler
   const handleArchive = async (id) => {
     try {
       const res = await toggleArchiveNote(id);
@@ -63,7 +63,6 @@ function Home() {
     }
   };
 
-  // Filter + search + sort
   const filteredNotes = notes
     .filter((note) => {
       if (!note.userId || !userId) return false;
@@ -87,12 +86,10 @@ function Home() {
       );
     })
     .sort((a, b) => {
-      // pinned first
       if (a.isPinned !== b.isPinned) {
         return b.isPinned - a.isPinned;
       }
 
-      // then sort by selected filter
       if (filter === "latest") return new Date(b.createdAt) - new Date(a.createdAt);
       return new Date(b.updatedAt) - new Date(a.updatedAt);
     });
@@ -100,14 +97,17 @@ function Home() {
   if (!userData) {
     return (
       <div className="flex justify-center items-center min-h-screen text-white">
-        Loading user...
+        <Link to="/login">
+        <h1 className="text-8xl">Login To See Notes </h1>
+        </Link>
+        
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-950 to-black text-white">
-      {/* Header */}
+
       <header className="py-6 px-8 border-b border-gray-800 flex flex-col md:flex-row md:items-center md:justify-between">
         <h1 className="text-3xl font-bold mb-4 md:mb-0">
           My Notes App 📝
@@ -133,7 +133,6 @@ function Home() {
         </div>
       </header>
 
-      {/* Panels */}
       <div className="flex justify-center mt-6 gap-4">
         <button
           onClick={() => setActivePanel("my")}
@@ -158,7 +157,6 @@ function Home() {
         </button>
       </div>
 
-      {/* Notes */}
       <Container className="mt-8">
         <div className="flex flex-wrap -m-2 py-8">
           {filteredNotes.length ? (

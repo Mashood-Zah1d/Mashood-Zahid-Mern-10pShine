@@ -11,12 +11,12 @@ function Login() {
   const navigate = useNavigate();
   const { register, handleSubmit } = useForm();
 
-  // ✅ Single message state (best practice)
   const [message, setMessage] = useState(null);
-  // message = { type: "success" | "error", text: string }
+  const [loading, setLoading] = useState(false);
 
   const login = async (data) => {
     setMessage(null);
+    setLoading(true);
 
     try {
       const res = await Loginapi(data);
@@ -32,56 +32,64 @@ function Login() {
         text: "Login successful! Redirecting...",
       });
 
-      navigate("/");
+      setTimeout(() => navigate("/"), 1000);
     } catch (err) {
       setMessage({
         type: "error",
         text: err.message || "Something went wrong",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Optional: auto clear message
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => setMessage(null), 3000);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setMessage(null), 3000);
+    return () => clearTimeout(t);
   }, [message]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-900 text-gray-100 font-sans antialiased">
-      <div className="w-full max-w-md bg-gray-800 rounded-2xl shadow-2xl border border-gray-700 p-8 sm:p-10">
+    <div className="flex items-center justify-center min-h-screen bg-gray-900 px-4">
+      <div
+        className="
+          relative w-full max-w-md p-8 sm:p-10
+          rounded-3xl
+          bg-gradient-to-br from-[#0b1220] via-[#0f172a] to-[#020617]
+          border border-white/10
+          shadow-[0_30px_80px_-25px_rgba(0,0,0,0.9)]
+          transition-all duration-500
+          hover:shadow-indigo-500/20
+        "
+      >
+        <div className="absolute inset-0 rounded-3xl bg-indigo-500/10 blur-2xl -z-10" />
 
-        {/* Heading */}
-        <div className="mb-8 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-white">
+        <div className="text-center mb-10">
+          <h2 className="text-4xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-400 via-sky-400 to-purple-400 bg-clip-text text-transparent">
             Welcome Back
           </h2>
-          <p className="text-gray-400 mt-2 text-sm">
+          <p className="text-sm text-gray-400 mt-3">
             Sign in to continue to your notes
           </p>
         </div>
 
-        {/* Message */}
         {message && (
           <div
-            className={`px-4 py-3 rounded-lg mb-6 text-sm ${
+            className={`mb-6 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
               message.type === "success"
-                ? "bg-green-900/30 text-green-400"
-                : "bg-red-900/30 text-red-400"
+                ? "bg-emerald-500/10 text-emerald-400"
+                : "bg-rose-500/10 text-rose-400"
             }`}
           >
             {message.text}
           </div>
         )}
 
-        {/* Form */}
-        <form className="space-y-5" onSubmit={handleSubmit(login)}>
+        <form onSubmit={handleSubmit(login)} className="space-y-5">
           <Input
             label="Email"
             type="email"
             placeholder="Enter your email"
-            className="bg-gray-900 text-gray-100 border-gray-700 focus:border-indigo-500"
             {...register("email", { required: true })}
           />
 
@@ -89,34 +97,41 @@ function Login() {
             label="Password"
             type="password"
             placeholder="Enter your password"
-            className="bg-gray-900 text-gray-100 border-gray-700 focus:border-indigo-500"
             {...register("password", { required: true })}
           />
 
           <Button
             type="submit"
-            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition"
+            disabled={loading}
+            className={`
+              w-full py-3 mt-2 rounded-2xl
+              font-semibold tracking-wide
+              bg-gradient-to-r from-indigo-500 via-sky-500 to-purple-500
+              hover:from-indigo-600 hover:via-sky-600 hover:to-purple-600
+              transition-all duration-300
+              hover:scale-[1.02] active:scale-[0.97]
+              shadow-lg shadow-indigo-500/30
+              disabled:opacity-60 disabled:cursor-not-allowed
+            `}
           >
-            Sign In
+            {loading ? "Signing In..." : "Sign In"}
           </Button>
         </form>
 
-        {/* Signup link */}
-        <p className="text-center text-sm text-gray-400 mt-6">
-          Don’t have an account?{" "}
+        <div className="mt-6 flex justify-between text-sm text-gray-400">
           <Link
             to="/signup"
-            className="text-indigo-400 hover:text-indigo-300 font-medium"
+            className="font-semibold text-indigo-400 hover:text-indigo-300 transition"
           >
-            Create one
+            Create Account
           </Link>
-        </p>
-         <Link
+          <Link
             to="/forgot-password"
-            className="text-indigo-400 hover:text-indigo-300 font-medium"
+            className="font-semibold text-indigo-400 hover:text-indigo-300 transition"
           >
-            Forgot Password
+            Forgot Password?
           </Link>
+        </div>
       </div>
     </div>
   );

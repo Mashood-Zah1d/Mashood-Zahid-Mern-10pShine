@@ -16,7 +16,7 @@ const Input = forwardRef(function Input(
       {label && (
         <label
           htmlFor={id}
-          className="block mb-1 text-sm font-medium text-gray-700"
+          className="block mb-1 text-left text-sm font-medium text-gray-300"
         >
           {label}
         </label>
@@ -26,7 +26,13 @@ const Input = forwardRef(function Input(
         id={id}
         ref={ref}
         type={type}
-        className={`w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 ${className}`}
+        className={`
+          w-full rounded-xl px-4 py-3 text-sm transition-all duration-200
+          bg-gray-900 text-gray-100 placeholder-gray-500
+          border border-gray-700
+          focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500
+          ${className}
+        `}
         {...props}
       />
     </div>

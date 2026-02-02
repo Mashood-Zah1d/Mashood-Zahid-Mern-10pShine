@@ -16,10 +16,10 @@ import AddNote from "./Pages/AddNote.jsx";
 import EditNote from "./Pages/EditNote.jsx";
 import NoteDetail from "./Pages/NoteDetail.jsx";
 import ChangePasswordPage from "./Pages/ChangePasswordPage.jsx";
-import UserDetail from "./Pages/UserDetail.jsx";
+import ResetPasswordPage from "./Pages/ResetPasswordPage.jsx";
 import ForgotPasswordPage from "./Pages/ForgotPasswordPage.jsx";
 import VerifyCodePage from "./Pages/VerifyCodePage.jsx";
-import ResetPasswordPage from "./Pages/ResetPasswordPage.jsx";
+import UserDetail from "./Pages/UserDetail.jsx";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -77,7 +77,7 @@ const router = createBrowserRouter([
           </Protected>
         ),
       },
-      {
+         {
         path: "/change-password",
         element: (
           <Protected authentication={true}>
@@ -121,7 +121,7 @@ const router = createBrowserRouter([
   },
 ]);
 
-// Render App
+
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <Provider store={store}>
