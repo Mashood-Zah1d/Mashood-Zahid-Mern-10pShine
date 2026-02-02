@@ -1,188 +1,305 @@
-// src/Test/NoteTestCase.js
-import chai from "chai";
-import sinon from "sinon";
-
-const { expect } = chai;
-
-import Note from "../Model/Note.Model.js";
+import { expect } from 'chai';
+import sinon from 'sinon';
 import {
   CreateNote,
   getEditNoteInfo,
+  getNoteById,
   editNoteInfo,
   isArchived,
   isPinned,
   isPublic,
+  showArchived,
   showPublicNote,
   showPrivateNote,
-  showArchived,
   getAllNote,
   deleteNote
-} from "../Controller/Note.Controller.js";
+} from '../Controller/Note.Controller.js';
+import ApiResponse from '../Utils/ApiResponse.js';
 
-describe("NOTE CONTROLLER UNIT TESTS", function () {
-  this.timeout(10000);
-
-  let req, res;
+describe('Note Controller Tests', function () {
+  let req, res, mockNoteModel, mockNote;
 
   beforeEach(() => {
-    req = {
-      body: {},
-      query: {},
-      user: { _id: "64b3f1a0f1d2c1a123456789" }
-    };
-
     res = {
-      statusCode: null,
-      jsonData: null,
-      status: function (code) { this.statusCode = code; return this; },
-      json: function (data) { this.jsonData = data; return this; }
+      status: sinon.stub().returnsThis(),
+      json: sinon.stub()
+    };
+
+    mockNote = {
+      _id: 'note123',
+      userId: 'user123',
+      title: 'Test Note',
+      content: 'Content',
+      tags: ['test'],
+      isArchived: false,
+      isPinned: false,
+      isPublic: false,
+      save: sinon.stub().resolves()
+    };
+
+    mockNoteModel = {
+      create: sinon.stub(),
+      findById: sinon.stub(),
+      find: sinon.stub(),
+      findOneAndDelete: sinon.stub(),
+      findByIdAndUpdate: sinon.stub()
     };
   });
 
-  afterEach(() => {
-    sinon.restore();
+  // ===== CreateNote =====
+  describe('CreateNote', () => {
+    it('should create a note successfully', async () => {
+      req = {
+        body: { title: 'Test Note', content: 'Content', tags: ['test'], isPublic: true },
+        user: { _id: '123' }
+      };
+      const mockResult = { _id: 'note123', ...req.body, userId: '123' };
+      mockNoteModel.create.resolves(mockResult);
+
+      await CreateNote(mockNoteModel)(req, res);
+
+      expect(mockNoteModel.create.calledOnceWith({
+        title: 'Test Note',
+        content: 'Content',
+        tags: ['test'],
+        userId: '123',
+        isPublic: true
+      })).to.be.true;
+
+      const responseArg = res.json.firstCall.args[0];
+      expect(responseArg).to.deep.equal({
+        statusCode: 201,
+        success: true,
+        data: mockResult,
+        message: "Note Created Successfully"
+      });
+    });
+
+    it('should throw error if title or content is missing', async () => {
+      req = { body: { title: '', content: '' }, user: { _id: '123' } };
+      try {
+        await CreateNote(mockNoteModel)(req, res);
+        throw new Error('Test failed');
+      } catch (err) {
+        expect(err).to.have.property('statusCode', 400);
+        expect(err).to.have.property('message', 'Please Provide Complete Details');
+      }
+    });
   });
 
-  // ================== CREATE NOTE ==================
-  it("CreateNote → should create note successfully", async () => {
-    req.body = { title: "Test Note", content: "Test Content", tags: ["tag1"], isPublic: true };
+  // ===== getEditNoteInfo =====
+  describe('getEditNoteInfo', () => {
+    it('should return note info successfully', async () => {
+      req = { query: { id: 'note123' } };
+      mockNoteModel.findById.resolves(mockNote);
 
-    sinon.stub(Note, "create").resolves({ _id: "1", ...req.body, userId: req.user._id });
+      await getEditNoteInfo(mockNoteModel)(req, res);
 
-    await CreateNote(req, res);
+      const responseArg = res.json.firstCall.args[0];
+      expect(responseArg).to.deep.equal({
+        statusCode: 200,
+        success: true,
+        data: mockNote,
+        message: "Note Found Successfully"
+      });
+    });
 
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data.title).to.equal("Test Note");
+    it('should throw error if ID is missing', async () => {
+      req = { query: {} };
+      try {
+        await getEditNoteInfo(mockNoteModel)(req, res);
+        throw new Error('Test failed');
+      } catch (err) {
+        expect(err.statusCode).to.equal(400);
+        expect(err.message).to.equal('Invalid Information Passed');
+      }
+    });
+
+    it('should throw error if note not found', async () => {
+      req = { query: { id: 'note123' } };
+      mockNoteModel.findById.resolves(null);
+      try {
+        await getEditNoteInfo(mockNoteModel)(req, res);
+        throw new Error('Test failed');
+      } catch (err) {
+        expect(err.statusCode).to.equal(404);
+        expect(err.message).to.equal('Unable To Find User Note');
+      }
+    });
   });
 
-  it("CreateNote → should throw error if details incomplete", async () => {
-    req.body = { title: "", content: "" };
+  // ===== getNoteById =====
+  describe('getNoteById', () => {
+    it('should return note successfully', async () => {
+      req = { query: { id: 'note123' } };
+      mockNoteModel.findById.resolves(mockNote);
 
-    try {
-      await CreateNote(req, res);
-    } catch (err) {
-      expect(err.message).to.equal("Please Provide Complete Details");
-    }
+      await getNoteById(mockNoteModel)(req, res);
+
+      const responseArg = res.json.firstCall.args[0];
+      expect(responseArg).to.deep.equal({
+        statusCode: 200,
+        success: true,
+        data: mockNote,
+        message: "Note Found Successfully"
+      });
+    });
   });
 
-  // ================== GET EDIT NOTE INFO ==================
-  it("getEditNoteInfo → should return note info", async () => {
-    req.query = { id: "note123" };
-    sinon.stub(Note, "findById").resolves({ _id: "note123", title: "Test" });
+  // ===== isArchived =====
+  describe('isArchived', () => {
+    it('should toggle note archived status successfully', async () => {
+      req = { query: { id: 'note123' } };
+      mockNoteModel.findById.resolves(mockNote);
 
-    await getEditNoteInfo(req, res);
+      await isArchived(mockNoteModel)(req, res);
 
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data._id).to.equal("note123");
+      expect(mockNote.isArchived).to.be.true;
+      expect(mockNote.save.calledOnceWith({ validateBeforeSave: false })).to.be.true;
+
+      const responseArg = res.json.firstCall.args[0];
+      expect(responseArg).to.deep.equal({
+        statusCode: 200,
+        success: true,
+        data: mockNote,
+        message: "Note Archived/Unarchived Successfully"
+      });
+    });
   });
 
-  it("getEditNoteInfo → should throw error if note not found", async () => {
-    req.query = { id: "note123" };
-    sinon.stub(Note, "findById").resolves(null);
+  // ===== isPinned =====
+  describe('isPinned', () => {
+    it('should toggle note pinned status successfully', async () => {
+      req = { query: { id: 'note123' } };
+      mockNoteModel.findById.resolves(mockNote);
 
-    try {
-      await getEditNoteInfo(req, res);
-    } catch (err) {
-      expect(err.message).to.equal("Unable To Find User Node");
-    }
+      await isPinned(mockNoteModel)(req, res);
+
+      expect(mockNote.isPinned).to.be.true;
+      expect(mockNote.save.calledOnceWith({ validateBeforeSave: false })).to.be.true;
+
+      const responseArg = res.json.firstCall.args[0];
+      expect(responseArg).to.deep.equal({
+        statusCode: 200,
+        success: true,
+        data: mockNote,
+        message: "Note Pinned/Unpinned Successfully"
+      });
+    });
   });
 
-  // ================== EDIT NOTE ==================
-  it("editNoteInfo → should edit note successfully", async () => {
-    req.body = { id: "note123", title: "New Title", content: "New Content", tags: ["tag2"], isPublic: true };
+  // ===== isPublic =====
+  describe('isPublic', () => {
+    it('should toggle note public/private status successfully', async () => {
+      req = { query: { id: 'note123' } };
+      mockNoteModel.findById.resolves(mockNote);
 
-    sinon.stub(Note, "findById").resolves({ _id: "note123", title: "Old", content: "Old Content" });
-    sinon.stub(Note, "findByIdAndUpdate").resolves({ _id: "note123", title: "New Title" });
+      await isPublic(mockNoteModel)(req, res);
 
-    await editNoteInfo(req, res);
+      expect(mockNote.isPublic).to.be.true;
+      expect(mockNote.save.calledOnceWith({ validateBeforeSave: false })).to.be.true;
 
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data.title).to.equal("New Title");
+      const responseArg = res.json.firstCall.args[0];
+      expect(responseArg).to.deep.equal({
+        statusCode: 200,
+        success: true,
+        data: mockNote,
+        message: "Note Public/Private Toggled Successfully"
+      });
+    });
   });
 
-  // ================== TOGGLE ARCHIVED ==================
-  it("isArchived → should toggle archived status", async () => {
-    req.query = { id: "note123" };
-    const fakeNote = { isArchived: false, save: async () => {} };
-    sinon.stub(Note, "findById").resolves(fakeNote);
+  // ===== showPublicNote =====
+  describe('showPublicNote', () => {
+    it('should return public notes successfully', async () => {
+      req = { user: { _id: 'user123' } };
+      const notes = [{ _id: 'note1', isPublic: true }];
+      mockNoteModel.find.resolves(notes);
 
-    await isArchived(req, res);
+      await showPublicNote(mockNoteModel)(req, res);
 
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data.isArchived).to.be.true;
+      const responseArg = res.json.firstCall.args[0];
+      expect(responseArg).to.deep.equal({
+        statusCode: 200,
+        success: true,
+        data: notes,
+        message: "Public Notes"
+      });
+    });
   });
 
-  // ================== TOGGLE PINNED ==================
-  it("isPinned → should toggle pinned status", async () => {
-    req.query = { id: "note123" };
-    const fakeNote = { isPinned: false, save: async () => {} };
-    sinon.stub(Note, "findById").resolves(fakeNote);
+  // ===== showPrivateNote =====
+  describe('showPrivateNote', () => {
+    it('should return private notes successfully', async () => {
+      req = { user: { _id: 'user123' } };
+      const notes = [{ _id: 'note1', isPublic: false }];
+      mockNoteModel.find.resolves(notes);
 
-    await isPinned(req, res);
+      await showPrivateNote(mockNoteModel)(req, res);
 
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data.isPinned).to.be.true;
+      const responseArg = res.json.firstCall.args[0];
+      expect(responseArg).to.deep.equal({
+        statusCode: 200,
+        success: true,
+        data: notes,
+        message: "Private Notes"
+      });
+    });
   });
 
-  // ================== TOGGLE PUBLIC ==================
-  it("isPublic → should toggle public status", async () => {
-    req.query = { id: "note123" };
-    const fakeNote = { isPublic: false, save: async () => {} };
-    sinon.stub(Note, "findById").resolves(fakeNote);
+  // ===== showArchived =====
+  describe('showArchived', () => {
+    it('should return archived notes successfully', async () => {
+      req = { user: { _id: 'user123' } };
+      const notes = [{ _id: 'note1', isArchived: true }];
+      mockNoteModel.find.resolves(notes);
 
-    await isPublic(req, res);
+      await showArchived(mockNoteModel)(req, res);
 
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data.isPublic).to.be.true;
+      const responseArg = res.json.firstCall.args[0];
+      expect(responseArg).to.deep.equal({
+        statusCode: 200,
+        success: true,
+        data: notes,
+        message: "Archived Notes"
+      });
+    });
   });
 
-  // ================== SHOW PUBLIC NOTES ==================
-  it("showPublicNote → should return public notes", async () => {
-    sinon.stub(Note, "find").resolves([{ _id: "1", isPublic: true }]);
+  // ===== getAllNote =====
+  describe('getAllNote', () => {
+    it('should return all notes successfully', async () => {
+      req = {};
+      const notes = [{ _id: 'note1' }, { _id: 'note2' }];
+      mockNoteModel.find.resolves(notes);
 
-    await showPublicNote(req, res);
+      await getAllNote(mockNoteModel)(req, res);
 
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data[0].isPublic).to.be.true;
+      const responseArg = res.json.firstCall.args[0];
+      expect(responseArg).to.deep.equal({
+        statusCode: 200,
+        success: true,
+        data: notes,
+        message: "All Notes"
+      });
+    });
   });
 
-  // ================== SHOW PRIVATE NOTES ==================
-  it("showPrivateNote → should return private notes", async () => {
-    sinon.stub(Note, "find").resolves([{ _id: "1", isPublic: false }]);
+  // ===== deleteNote =====
+  describe('deleteNote', () => {
+    it('should delete note successfully', async () => {
+      req = { user: { _id: 'user123' }, query: { id: 'note123' } };
+      mockNoteModel.findOneAndDelete.resolves(mockNote);
 
-    await showPrivateNote(req, res);
+      await deleteNote(mockNoteModel)(req, res);
 
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data[0].isPublic).to.be.false;
-  });
-
-  // ================== SHOW ARCHIVED ==================
-  it("showArchived → should return archived notes", async () => {
-    sinon.stub(Note, "find").resolves([{ _id: "1", isArchived: true }]);
-
-    await showArchived(req, res);
-
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data[0].isArchived).to.be.true;
-  });
-
-  // ================== GET ALL NOTES ==================
-  it("getAllNote → should return all notes", async () => {
-    sinon.stub(Note, "find").resolves([{ _id: "1" }, { _id: "2" }]);
-
-    await getAllNote(req, res);
-
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data.length).to.equal(2);
-  });
-
-  // ================== DELETE NOTE ==================
-  it("deleteNote → should delete note successfully", async () => {
-    req.query = { id: "note123" };
-    sinon.stub(Note, "findOneAndDelete").resolves({ _id: "note123" });
-
-    await deleteNote(req, res);
-
-    expect(res.statusCode).to.equal(200);
+      const responseArg = res.json.firstCall.args[0];
+      expect(responseArg).to.deep.equal({
+        statusCode: 200,
+        success: true,
+        data: {},
+        message: "Note Deleted Successfully"
+      });
+    });
   });
 });

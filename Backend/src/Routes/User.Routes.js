@@ -11,11 +11,11 @@ router.route("/signup").post(upload.fields([
     }
 ]),Signup);
 
-router.route("/login").post(Login);
-router.route("/getCurrentUser").get(verifyJwt,getCurrentUser);
-router.route("/logout").post(verifyJwt,Logout)
-router.route("/changePassword").post(verifyJwt,ChangePassword)
-router.route("/forgotPassword").post(ForgotPassword)
-router.route("/verifyResetCode").post(VerifyResetCode)
-router.route('/resetPassword').post(ResetPassword);
+router.route("/login").post(Login());
+router.route("/getCurrentUser").get(verifyJwt,getCurrentUser());
+router.route("/logout").post(verifyJwt,Logout())
+router.route("/changePassword").post(verifyJwt,ChangePassword())
+router.route("/forgotPassword").post(ForgotPassword())
+router.route("/verifyResetCode").post(VerifyResetCode())
+router.route('/resetPassword').post(ResetPassword());
 export default router;  

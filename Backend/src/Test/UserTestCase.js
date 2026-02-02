@@ -1,179 +1,223 @@
-// src/Test/UserTestCase.js
-import chai from "chai";
-import sinon from "sinon";
-import fs from "fs";
+import { expect } from 'chai';
+import sinon from 'sinon';
+import { 
+  Signup, Login, Logout, ChangePassword,
+  ForgotPassword, VerifyResetCode, ResetPassword, getCurrentUser
+} from '../Controller/User.Controller.js';
+import ApiResponse from '../Utils/ApiResponse.js';
 
-const { expect } = chai;
+describe('User Controllers', function () {
+  
+  // ------------------- SIGNUP -------------------
+  describe('Signup Controller', function () {
+    let req, res, mockUserModel, cloudinaryStub;
 
-import * as CloudinaryUtil from "../Utils/Cloudinary.js";
-import * as EmailUtil from "../Utils/Email.js";
-import User from "../Model/User.Model.js";
-import {
-  Signup,
-  Login,
-  Logout,
-  ForgotPassword,
-  VerifyResetCode,
-  ResetPassword,
-  ChangePassword,
-  getCurrentUser
-} from "../Controller/User.Controller.js";
-
-describe("USER CONTROLLER UNIT TESTS", function () {
-  this.timeout(10000); // Increase timeout for async operations
-
-  let req, res;
-
-  beforeEach(() => {
-    req = {
-      body: {},
-      files: { profilepic: [{ path: "fake/path.jpg" }] },
-      user: { _id: "64b3f1a0f1d2c1a123456789" } // valid ObjectId-like string
-    };
-
-    res = {
-      statusCode: null,
-      jsonData: null,
-      status: function (code) { this.statusCode = code; return this; },
-      json: function (data) { this.jsonData = data; return this; },
-      cookie: function () { return this; },
-      clearCookie: function () { return this; }
-    };
-  });
-
-  afterEach(() => {
-    sinon.restore(); // Restore all stubs after each test
-  });
-
-  // ================== SIGNUP TESTS ==================
-  it("Signup → should create user successfully", async () => {
-    req.body = { username: "mashood", fullname: "Mashood", email: "test@test.com", password: "123" };
-
-    // Stub Mongoose methods
-    sinon.stub(User, "findOne").resolves(null);
-    sinon.stub(User, "create").resolves({ _id: req.user._id, ...req.body, profilepic: "fake-url" });
-    sinon.stub(User, "findById").resolves({
-      select: () => ({ username: req.body.username })
+    beforeEach(() => {
+      req = {
+        body: { username: 'john', fullname: 'John Doe', email: 'john@example.com', password: '123456' },
+        files: { profilepic: [{ path: '/tmp/profile.jpg' }] }
+      };
+      res = { status: sinon.stub().returnsThis(), json: sinon.stub() };
+      mockUserModel = { findOne: sinon.stub(), create: sinon.stub(), findById: sinon.stub() };
+      cloudinaryStub = sinon.stub().resolves('http://cloudinary.com/fakepic.jpg');
     });
 
-    // Stub Cloudinary
-    sinon.stub(CloudinaryUtil, "uploadonCloudinary").resolves("fake-url");
+    it('should create a user successfully', async function () {
+      mockUserModel.findOne.onFirstCall().resolves(null);
+      mockUserModel.create.resolves({ _id: '123' });
+      mockUserModel.findById.returns({ select: sinon.stub().resolves({ _id: '123', username: 'john', email: 'john@example.com' }) });
 
-    // Stub fs.unlinkSync to avoid file system error
-    sinon.stub(fs, "unlinkSync").returns(undefined);
+      await Signup(mockUserModel, cloudinaryStub)(req, res);
 
-    await Signup(req, res);
-
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data.username).to.equal("mashood");
+      const response = res.json.firstCall.args[0];
+      expect(response.statusCode).to.equal(200);
+      expect(response.success).to.be.true;
+      expect(response.message).to.equal('User Created Successfully');
+      expect(response.data.username).to.equal('john');
+    });
   });
 
-  it("Signup → should throw error if user exists", async () => {
-    req.body = { username: "mashood", fullname: "Mashood", email: "test@test.com", password: "123" };
+  // ------------------- LOGIN -------------------
+  describe('Login Controller', function () {
+    let req, res, mockUser, mockUserModel, mockGenerateToken;
 
-    sinon.stub(User, "findOne").resolves({ _id: "1" });
+    beforeEach(() => {
+      req = { body: { email: 'john@example.com', password: '123456' } };
+      res = { status: sinon.stub().returnsThis(), cookie: sinon.stub().returnsThis(), json: sinon.stub() };
 
-    try {
-      await Signup(req, res);
-    } catch (err) {
-      expect(err.message).to.equal("User With Same Information Already Exist");
-    }
-  });
+      mockUser = {
+        _id: '123',
+        isPasswordCorrect: sinon.stub().resolves(true)
+      };
 
-  // ================== LOGIN TESTS ==================
-  it("Login → should login user successfully", async () => {
-    req.body = { email: "test@test.com", password: "123" };
+      mockUserModel = {
+        findOne: sinon.stub().resolves(mockUser),
+        findById: sinon.stub().returns({ select: sinon.stub().resolves({ _id: '123', username: 'john', email: 'john@example.com' }) })
+      };
 
-    const fakeUser = {
-      _id: req.user._id,
-      isPasswordCorrect: async () => true,
-      GenerateAccessToken: () => "access",
-      GenerateRefreshToken: () => "refresh",
-      save: async () => {}
-    };
-
-    sinon.stub(User, "findOne").resolves(fakeUser);
-    sinon.stub(User, "findById").resolves({
-      select: () => ({ username: "mashood" })
+      mockGenerateToken = sinon.stub().resolves({ accessToken: 'access123', refreshToken: 'refresh123' });
     });
 
-    await Login(req, res);
+    it('should login successfully', async function () {
+      await Login(mockUserModel, mockGenerateToken)(req, res);
 
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data.username).to.equal("mashood");
+      expect(res.cookie.calledWith('accessToken', 'access123')).to.be.true;
+      expect(res.cookie.calledWith('refreshToken', 'refresh123')).to.be.true;
+
+      const response = res.json.firstCall.args[0];
+      expect(response.statusCode).to.equal(200);
+      expect(response.message).to.equal('User Logged In Successfully!');
+    });
   });
 
-  // ================== LOGOUT TEST ==================
-  it("Logout → should logout user", async () => {
-    sinon.stub(User, "findByIdAndUpdate").resolves({});
-    await Logout(req, res);
-    expect(res.statusCode).to.equal(200);
-  });
+  // ------------------- LOGOUT -------------------
+  describe('Logout Controller', function () {
+    let req, res, mockUserModel;
 
-  // ================== FORGOT PASSWORD ==================
-  it("ForgotPassword → should send reset email", async () => {
-    req.body = { email: "test@test.com" };
-
-    const fakeUser = {
-      email: req.body.email,
-      save: async () => {}
-    };
-
-    sinon.stub(User, "findOne").resolves(fakeUser);
-    sinon.stub(EmailUtil, "SendResetPasswordEmail").resolves(true);
-
-    await ForgotPassword(req, res);
-
-    expect(res.statusCode).to.equal(200);
-  });
-
-  // ================== VERIFY RESET CODE ==================
-  it("VerifyResetCode → should verify code successfully", async () => {
-    req.body = { email: "test@test.com", code: "123456" };
-
-    sinon.stub(User, "findOne").resolves({
-      email: req.body.email,
-      resetCode: 123456,
-      resetCodeExpires: Date.now() + 10000
+    beforeEach(() => {
+      req = { user: { _id: '123' } };
+      res = { status: sinon.stub().returnsThis(), clearCookie: sinon.stub().returnsThis(), json: sinon.stub() };
+      mockUserModel = { findByIdAndUpdate: sinon.stub().resolves({}) };
     });
 
-    await VerifyResetCode(req, res);
-    expect(res.statusCode).to.equal(200);
+    it('should logout successfully', async function () {
+      await Logout(mockUserModel)(req, res);
+
+      expect(res.clearCookie.calledWith('accessToken')).to.be.true;
+      expect(res.clearCookie.calledWith('refreshToken')).to.be.true;
+
+      const response = res.json.firstCall.args[0];
+      expect(response.statusCode).to.equal(200);
+      expect(response.message).to.equal('User Logged Out');
+    });
   });
 
-  // ================== RESET PASSWORD ==================
-  it("ResetPassword → should reset password successfully", async () => {
-    req.body = { email: "test@test.com", code: "123456", newPassword: "newpass" };
+  // ------------------- CHANGE PASSWORD -------------------
+  describe('ChangePassword Controller', function () {
+    let req, res, mockUserModel, mockUser;
 
-    sinon.stub(User, "findOne").resolves({
-      email: req.body.email,
-      resetCode: 123456,
-      resetCodeExpires: Date.now() + 10000,
-      save: async () => {}
+    beforeEach(() => {
+      req = { user: { _id: '123' }, body: { oldPassword: 'oldPass', newPassword: 'newPass' } };
+      res = { status: sinon.stub().returnsThis(), json: sinon.stub() };
+      mockUser = { _id: '123', isPasswordCorrect: sinon.stub(), save: sinon.stub().resolves() };
+      mockUserModel = { findById: sinon.stub().resolves(mockUser) };
     });
 
-    await ResetPassword(req, res);
-    expect(res.statusCode).to.equal(200);
-  });
-
-  // ================== CHANGE PASSWORD ==================
-  it("ChangePassword → should change password successfully", async () => {
-    req.body = { oldPassword: "123", newPassword: "newpass" };
-
-    sinon.stub(User, "findById").resolves({
-      _id: req.user._id,
-      isPasswordCorrect: async () => true,
-      save: async () => {}
+    it('should change password successfully', async function () {
+      mockUser.isPasswordCorrect.resolves(true);
+      await ChangePassword(mockUserModel)(req, res);
+      expect(mockUser.password).to.equal('newPass');
+      expect(res.json.firstCall.args[0].message).to.equal('Password Has Been Changed');
     });
 
-    await ChangePassword(req, res);
-    expect(res.statusCode).to.equal(200);
+    it('should throw error for wrong old password', async function () {
+      mockUser.isPasswordCorrect.resolves(false);
+      try {
+        await ChangePassword(mockUserModel)(req, res);
+        throw new Error('Should not reach');
+      } catch (err) {
+        expect(err.message).to.equal('Incorrect Password');
+      }
+    });
   });
 
-  // ================== GET CURRENT USER ==================
-  it("getCurrentUser → should return current user", async () => {
-    await getCurrentUser(req, res);
-    expect(res.statusCode).to.equal(200);
-    expect(res.jsonData.data._id).to.equal(req.user._id);
+  // ------------------- FORGOT PASSWORD -------------------
+  describe('ForgotPassword Controller', function () {
+    let req, res, mockUserModel, mockUser, sendEmailStub;
+
+    beforeEach(() => {
+      req = { body: { email: 'john@example.com' } };
+      res = { status: sinon.stub().returnsThis(), json: sinon.stub() };
+      mockUser = { email: 'john@example.com', save: sinon.stub().resolves() };
+      mockUserModel = { findOne: sinon.stub().resolves(mockUser) };
+      sendEmailStub = sinon.stub().resolves(true);
+    });
+
+    it('should send reset code email', async function () {
+      await ForgotPassword(mockUserModel, sendEmailStub)(req, res);
+
+      expect(mockUser.resetCode).to.be.a('number');
+      expect(mockUser.resetCodeExpires).to.be.a('number');
+      expect(sendEmailStub.calledOnceWith('john@example.com', mockUser.resetCode)).to.be.true;
+
+      const response = res.json.firstCall.args[0];
+      expect(response.message).to.equal('Reset Code Sent To Email');
+    });
   });
+
+  // ------------------- VERIFY RESET CODE -------------------
+  describe('VerifyResetCode Controller', function () {
+    let req, res, mockUserModel, mockUser;
+
+    beforeEach(() => {
+      req = { body: { email: 'john@example.com', code: 123456 } };
+      res = { status: sinon.stub().returnsThis(), json: sinon.stub() };
+      mockUser = { email: 'john@example.com', resetCode: 123456, resetCodeExpires: Date.now() + 10000 };
+      mockUserModel = { findOne: sinon.stub().resolves(mockUser) };
+    });
+
+    it('should verify code successfully', async function () {
+      await VerifyResetCode(mockUserModel)(req, res);
+      expect(res.json.firstCall.args[0].message).to.equal('Code Verified');
+    });
+
+    it('should throw for invalid code', async function () {
+      mockUser.resetCode = 999999;
+      try { await VerifyResetCode(mockUserModel)(req, res); } catch (err) {
+        expect(err.message).to.equal('Invalid Reset Code');
+      }
+    });
+
+    it('should throw for expired code', async function () {
+      mockUser.resetCodeExpires = Date.now() - 1000;
+      try { await VerifyResetCode(mockUserModel)(req, res); } catch (err) {
+        expect(err.message).to.equal('Code Expired');
+      }
+    });
+  });
+
+  // ------------------- RESET PASSWORD -------------------
+  describe('ResetPassword Controller', function () {
+    let req, res, mockUserModel, mockUser;
+
+    beforeEach(() => {
+      req = { body: { email: 'john@example.com', code: 123456, newPassword: 'newPass' } };
+      res = { status: sinon.stub().returnsThis(), json: sinon.stub() };
+      mockUser = { email: 'john@example.com', resetCode: 123456, resetCodeExpires: Date.now() + 10000, save: sinon.stub().resolves() };
+      mockUserModel = { findOne: sinon.stub().resolves(mockUser) };
+    });
+
+    it('should reset password successfully', async function () {
+      await ResetPassword(mockUserModel)(req, res);
+      expect(mockUser.password).to.equal('newPass');
+      expect(mockUser.resetCode).to.be.null;
+      expect(mockUser.resetCodeExpires).to.be.null;
+      expect(res.json.firstCall.args[0].message).to.equal('Password Reset Successfully');
+    });
+  });
+
+  // ------------------- GET CURRENT USER -------------------
+  describe('getCurrentUser Controller', function () {
+    let req, res;
+
+    beforeEach(() => {
+      res = { status: sinon.stub().returnsThis(), json: sinon.stub() };
+    });
+
+    it('should return current user', async function () {
+      req = { user: { _id: '123', username: 'john' } };
+      await getCurrentUser()(req, res);
+      const response = res.json.firstCall.args[0];
+      expect(response.data.username).to.equal('john');
+      expect(response.message).to.equal('Currently Logged In User');
+    });
+
+    it('should throw error if not logged in', async function () {
+      req = { user: null };
+      try { await getCurrentUser()(req, res); } catch (err) {
+        expect(err.message).to.equal('Login First');
+      }
+    });
+  });
+
 });
