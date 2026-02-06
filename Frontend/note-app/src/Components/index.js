@@ -1,4 +1,18 @@
 import Footer from "./Footer/Footer.jsx"
 import Header from "./Header/Header.jsx"
-
-export {Header,Footer}
+import Container from "./Container/Container.jsx"
+import LogoutBtn from "./Header/LogoutBtn.jsx"
+import Input from "./Input/Input.jsx"
+import Button from "./Button/Button.jsx"
+import RTE from "./RTE/RTE.jsx"
+import Signup from "./Signup/Signup.jsx"
+import Login from "./Login/Login.jsx"
+import NoteCard from "./NoteCard/NoteCard.jsx"
+import NoteForm from "./NoteForm/NoteForm.jsx"
+import Select from "./Select/Select.jsx"
+import Protected from "./Layout/authLayout.jsx"
+import ForgotPasswordEmail from "./ForgotPassword/ForgotPasswordEmail.jsx"
+import VerifyCode from "./ForgotPassword/VerifyCode.jsx"
+import ResetPassword from "./ForgotPassword/ResetPassword.jsx"
+import ChangePassword from "./ChangePassword/ChangePassword.jsx"
+export { Header, Footer, Container, LogoutBtn, Input, Button, RTE, Signup, Login, NoteCard, NoteForm, Protected, Select, ForgotPasswordEmail, VerifyCode, ResetPassword,ChangePassword }

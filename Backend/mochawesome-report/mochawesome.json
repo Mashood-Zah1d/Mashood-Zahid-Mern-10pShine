@@ -1,0 +1,585 @@
+{
+  "stats": {
+    "suites": 12,
+    "tests": 14,
+    "passes": 14,
+    "pending": 0,
+    "failures": 0,
+    "start": "2026-02-02T23:11:21.883Z",
+    "end": "2026-02-02T23:11:21.934Z",
+    "duration": 51,
+    "testsRegistered": 14,
+    "passPercent": 100,
+    "pendingPercent": 0,
+    "other": 0,
+    "hasOther": false,
+    "skipped": 0,
+    "hasSkipped": false
+  },
+  "results": [
+    {
+      "uuid": "e314fd9c-55b5-4dac-8771-3cf517726ff8",
+      "title": "",
+      "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+      "file": "\\src\\Test\\NoteTestCase.js",
+      "beforeHooks": [],
+      "afterHooks": [],
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "266ec26e-be84-4d9f-863a-fb63b5f376b2",
+          "title": "Note Controller Tests",
+          "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+          "file": "\\src\\Test\\NoteTestCase.js",
+          "beforeHooks": [
+            {
+              "title": "\"before each\" hook in \"Note Controller Tests\"",
+              "fullTitle": "Note Controller Tests \"before each\" hook in \"Note Controller Tests\"",
+              "timedOut": false,
+              "duration": 1,
+              "state": null,
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "res = {\n  status: sinon.stub().returnsThis(),\n  json: sinon.stub()\n};\nmockNote = {\n  _id: 'note123',\n  userId: 'user123',\n  title: 'Test Note',\n  content: 'Content',\n  tags: ['test'],\n  isArchived: false,\n  isPinned: false,\n  isPublic: false,\n  save: sinon.stub().resolves()\n};\nmockNoteModel = {\n  create: sinon.stub(),\n  findById: sinon.stub(),\n  find: sinon.stub(),\n  findOneAndDelete: sinon.stub(),\n  findByIdAndUpdate: sinon.stub()\n};",
+              "err": {},
+              "uuid": "defcfd06-ab52-48e1-8e43-caf7ba70d2c6",
+              "parentUUID": "266ec26e-be84-4d9f-863a-fb63b5f376b2",
+              "isHook": true,
+              "skipped": false
+            }
+          ],
+          "afterHooks": [],
+          "tests": [],
+          "suites": [
+            {
+              "uuid": "73698ad0-5554-4677-9f09-fb4b394dbc93",
+              "title": "CreateNote",
+              "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+              "file": "\\src\\Test\\NoteTestCase.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should create a note successfully",
+                  "fullTitle": "Note Controller Tests CreateNote should create a note successfully",
+                  "timedOut": false,
+                  "duration": 3,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = {\n  body: { title: 'Test Note', content: 'Content', tags: ['test'], isPublic: true },\n  user: { _id: '123' }\n};\nconst mockResult = { _id: 'note123', ...req.body, userId: '123' };\nmockNoteModel.create.resolves(mockResult);\nawait CreateNote(mockNoteModel)(req, res);\nexpect(mockNoteModel.create.calledOnceWith({\n  title: 'Test Note',\n  content: 'Content',\n  tags: ['test'],\n  userId: '123',\n  isPublic: true\n})).to.be.true;\nconst responseArg = res.json.firstCall.args[0];\nexpect(responseArg).to.deep.equal({\n  statusCode: 201,\n  success: true,\n  data: mockResult,\n  message: \"Note Created Successfully\"\n});",
+                  "err": {},
+                  "uuid": "42bea91c-ae10-48d6-81fc-f530d82c09d3",
+                  "parentUUID": "73698ad0-5554-4677-9f09-fb4b394dbc93",
+                  "isHook": false,
+                  "skipped": false
+                },
+                {
+                  "title": "should throw error if title or content is missing",
+                  "fullTitle": "Note Controller Tests CreateNote should throw error if title or content is missing",
+                  "timedOut": false,
+                  "duration": 1,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { body: { title: '', content: '' }, user: { _id: '123' } };\ntry {\n  await CreateNote(mockNoteModel)(req, res);\n  throw new Error('Test failed');\n} catch (err) {\n  expect(err).to.have.property('statusCode', 400);\n  expect(err).to.have.property('message', 'Please Provide Complete Details');\n}",
+                  "err": {},
+                  "uuid": "d9e132fd-9176-4b6b-8b51-bd38fc17200e",
+                  "parentUUID": "73698ad0-5554-4677-9f09-fb4b394dbc93",
+                  "isHook": false,
+                  "skipped": false
+                }
+              ],
+              "suites": [],
+              "passes": [
+                "42bea91c-ae10-48d6-81fc-f530d82c09d3",
+                "d9e132fd-9176-4b6b-8b51-bd38fc17200e"
+              ],
+              "failures": [],
+              "pending": [],
+              "skipped": [],
+              "duration": 4,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "c708ab59-f51b-439e-9273-cd95e04b855d",
+              "title": "getEditNoteInfo",
+              "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+              "file": "\\src\\Test\\NoteTestCase.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should return note info successfully",
+                  "fullTitle": "Note Controller Tests getEditNoteInfo should return note info successfully",
+                  "timedOut": false,
+                  "duration": 1,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { query: { id: 'note123' } };\nmockNoteModel.findById.resolves(mockNote);\nawait getEditNoteInfo(mockNoteModel)(req, res);\nconst responseArg = res.json.firstCall.args[0];\nexpect(responseArg).to.deep.equal({\n  statusCode: 200,\n  success: true,\n  data: mockNote,\n  message: \"Note Found Successfully\"\n});",
+                  "err": {},
+                  "uuid": "412fb375-73ed-40cb-b1a2-659e66faebe0",
+                  "parentUUID": "c708ab59-f51b-439e-9273-cd95e04b855d",
+                  "isHook": false,
+                  "skipped": false
+                },
+                {
+                  "title": "should throw error if ID is missing",
+                  "fullTitle": "Note Controller Tests getEditNoteInfo should throw error if ID is missing",
+                  "timedOut": false,
+                  "duration": 1,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { query: {} };\ntry {\n  await getEditNoteInfo(mockNoteModel)(req, res);\n  throw new Error('Test failed');\n} catch (err) {\n  expect(err.statusCode).to.equal(400);\n  expect(err.message).to.equal('Invalid Information Passed');\n}",
+                  "err": {},
+                  "uuid": "c326debd-ce1b-4a6a-ab7b-790d228503b7",
+                  "parentUUID": "c708ab59-f51b-439e-9273-cd95e04b855d",
+                  "isHook": false,
+                  "skipped": false
+                },
+                {
+                  "title": "should throw error if note not found",
+                  "fullTitle": "Note Controller Tests getEditNoteInfo should throw error if note not found",
+                  "timedOut": false,
+                  "duration": 1,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { query: { id: 'note123' } };\nmockNoteModel.findById.resolves(null);\ntry {\n  await getEditNoteInfo(mockNoteModel)(req, res);\n  throw new Error('Test failed');\n} catch (err) {\n  expect(err.statusCode).to.equal(404);\n  expect(err.message).to.equal('Unable To Find User Note');\n}",
+                  "err": {},
+                  "uuid": "d4771f67-6dd6-4d59-b51c-baa651ede78b",
+                  "parentUUID": "c708ab59-f51b-439e-9273-cd95e04b855d",
+                  "isHook": false,
+                  "skipped": false
+                }
+              ],
+              "suites": [],
+              "passes": [
+                "412fb375-73ed-40cb-b1a2-659e66faebe0",
+                "c326debd-ce1b-4a6a-ab7b-790d228503b7",
+                "d4771f67-6dd6-4d59-b51c-baa651ede78b"
+              ],
+              "failures": [],
+              "pending": [],
+              "skipped": [],
+              "duration": 3,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "1bd0f927-5477-4982-ab50-2ad90aa39593",
+              "title": "getNoteById",
+              "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+              "file": "\\src\\Test\\NoteTestCase.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should return note successfully",
+                  "fullTitle": "Note Controller Tests getNoteById should return note successfully",
+                  "timedOut": false,
+                  "duration": 1,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { query: { id: 'note123' } };\nmockNoteModel.findById.resolves(mockNote);\nawait getNoteById(mockNoteModel)(req, res);\nconst responseArg = res.json.firstCall.args[0];\nexpect(responseArg).to.deep.equal({\n  statusCode: 200,\n  success: true,\n  data: mockNote,\n  message: \"Note Found Successfully\"\n});",
+                  "err": {},
+                  "uuid": "23e002a8-abfd-4f55-af60-30b3f3858521",
+                  "parentUUID": "1bd0f927-5477-4982-ab50-2ad90aa39593",
+                  "isHook": false,
+                  "skipped": false
+                }
+              ],
+              "suites": [],
+              "passes": [
+                "23e002a8-abfd-4f55-af60-30b3f3858521"
+              ],
+              "failures": [],
+              "pending": [],
+              "skipped": [],
+              "duration": 1,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "d4e211b1-5b9a-469c-bbbf-939c2c4b513a",
+              "title": "isArchived",
+              "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+              "file": "\\src\\Test\\NoteTestCase.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should toggle note archived status successfully",
+                  "fullTitle": "Note Controller Tests isArchived should toggle note archived status successfully",
+                  "timedOut": false,
+                  "duration": 1,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { query: { id: 'note123' } };\nmockNoteModel.findById.resolves(mockNote);\nawait isArchived(mockNoteModel)(req, res);\nexpect(mockNote.isArchived).to.be.true;\nexpect(mockNote.save.calledOnceWith({ validateBeforeSave: false })).to.be.true;\nconst responseArg = res.json.firstCall.args[0];\nexpect(responseArg).to.deep.equal({\n  statusCode: 200,\n  success: true,\n  data: mockNote,\n  message: \"Note Archived/Unarchived Successfully\"\n});",
+                  "err": {},
+                  "uuid": "d13ee74f-cd34-4166-b723-744c33e48dd9",
+                  "parentUUID": "d4e211b1-5b9a-469c-bbbf-939c2c4b513a",
+                  "isHook": false,
+                  "skipped": false
+                }
+              ],
+              "suites": [],
+              "passes": [
+                "d13ee74f-cd34-4166-b723-744c33e48dd9"
+              ],
+              "failures": [],
+              "pending": [],
+              "skipped": [],
+              "duration": 1,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "cd950557-1f2c-4fff-a9f6-3cab67bccf13",
+              "title": "isPinned",
+              "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+              "file": "\\src\\Test\\NoteTestCase.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should toggle note pinned status successfully",
+                  "fullTitle": "Note Controller Tests isPinned should toggle note pinned status successfully",
+                  "timedOut": false,
+                  "duration": 1,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { query: { id: 'note123' } };\nmockNoteModel.findById.resolves(mockNote);\nawait isPinned(mockNoteModel)(req, res);\nexpect(mockNote.isPinned).to.be.true;\nexpect(mockNote.save.calledOnceWith({ validateBeforeSave: false })).to.be.true;\nconst responseArg = res.json.firstCall.args[0];\nexpect(responseArg).to.deep.equal({\n  statusCode: 200,\n  success: true,\n  data: mockNote,\n  message: \"Note Pinned/Unpinned Successfully\"\n});",
+                  "err": {},
+                  "uuid": "cd2eaa84-3f20-4cef-a9ae-179823b90f61",
+                  "parentUUID": "cd950557-1f2c-4fff-a9f6-3cab67bccf13",
+                  "isHook": false,
+                  "skipped": false
+                }
+              ],
+              "suites": [],
+              "passes": [
+                "cd2eaa84-3f20-4cef-a9ae-179823b90f61"
+              ],
+              "failures": [],
+              "pending": [],
+              "skipped": [],
+              "duration": 1,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "b2bc5599-ce6c-4b36-8f8f-81f56d6d2eb0",
+              "title": "isPublic",
+              "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+              "file": "\\src\\Test\\NoteTestCase.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should toggle note public/private status successfully",
+                  "fullTitle": "Note Controller Tests isPublic should toggle note public/private status successfully",
+                  "timedOut": false,
+                  "duration": 0,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { query: { id: 'note123' } };\nmockNoteModel.findById.resolves(mockNote);\nawait isPublic(mockNoteModel)(req, res);\nexpect(mockNote.isPublic).to.be.true;\nexpect(mockNote.save.calledOnceWith({ validateBeforeSave: false })).to.be.true;\nconst responseArg = res.json.firstCall.args[0];\nexpect(responseArg).to.deep.equal({\n  statusCode: 200,\n  success: true,\n  data: mockNote,\n  message: \"Note Public/Private Toggled Successfully\"\n});",
+                  "err": {},
+                  "uuid": "def6c780-9223-4151-8132-d6ba093c4e8d",
+                  "parentUUID": "b2bc5599-ce6c-4b36-8f8f-81f56d6d2eb0",
+                  "isHook": false,
+                  "skipped": false
+                }
+              ],
+              "suites": [],
+              "passes": [
+                "def6c780-9223-4151-8132-d6ba093c4e8d"
+              ],
+              "failures": [],
+              "pending": [],
+              "skipped": [],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "90247492-7179-4786-9913-16bf3bb5aa5a",
+              "title": "showPublicNote",
+              "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+              "file": "\\src\\Test\\NoteTestCase.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should return public notes successfully",
+                  "fullTitle": "Note Controller Tests showPublicNote should return public notes successfully",
+                  "timedOut": false,
+                  "duration": 1,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { user: { _id: 'user123' } };\nconst notes = [{ _id: 'note1', isPublic: true }];\nmockNoteModel.find.resolves(notes);\nawait showPublicNote(mockNoteModel)(req, res);\nconst responseArg = res.json.firstCall.args[0];\nexpect(responseArg).to.deep.equal({\n  statusCode: 200,\n  success: true,\n  data: notes,\n  message: \"Public Notes\"\n});",
+                  "err": {},
+                  "uuid": "6333412a-53f1-4e4a-8da8-a543542c05b9",
+                  "parentUUID": "90247492-7179-4786-9913-16bf3bb5aa5a",
+                  "isHook": false,
+                  "skipped": false
+                }
+              ],
+              "suites": [],
+              "passes": [
+                "6333412a-53f1-4e4a-8da8-a543542c05b9"
+              ],
+              "failures": [],
+              "pending": [],
+              "skipped": [],
+              "duration": 1,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "fc1c92e3-41a8-46aa-9527-59dd4475fff6",
+              "title": "showPrivateNote",
+              "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+              "file": "\\src\\Test\\NoteTestCase.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should return private notes successfully",
+                  "fullTitle": "Note Controller Tests showPrivateNote should return private notes successfully",
+                  "timedOut": false,
+                  "duration": 0,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { user: { _id: 'user123' } };\nconst notes = [{ _id: 'note1', isPublic: false }];\nmockNoteModel.find.resolves(notes);\nawait showPrivateNote(mockNoteModel)(req, res);\nconst responseArg = res.json.firstCall.args[0];\nexpect(responseArg).to.deep.equal({\n  statusCode: 200,\n  success: true,\n  data: notes,\n  message: \"Private Notes\"\n});",
+                  "err": {},
+                  "uuid": "a4809765-f3e2-4035-a342-c0ed17a00758",
+                  "parentUUID": "fc1c92e3-41a8-46aa-9527-59dd4475fff6",
+                  "isHook": false,
+                  "skipped": false
+                }
+              ],
+              "suites": [],
+              "passes": [
+                "a4809765-f3e2-4035-a342-c0ed17a00758"
+              ],
+              "failures": [],
+              "pending": [],
+              "skipped": [],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "5cba7ff1-bb18-4607-8607-9e38f5c6de5e",
+              "title": "showArchived",
+              "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+              "file": "\\src\\Test\\NoteTestCase.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should return archived notes successfully",
+                  "fullTitle": "Note Controller Tests showArchived should return archived notes successfully",
+                  "timedOut": false,
+                  "duration": 0,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { user: { _id: 'user123' } };\nconst notes = [{ _id: 'note1', isArchived: true }];\nmockNoteModel.find.resolves(notes);\nawait showArchived(mockNoteModel)(req, res);\nconst responseArg = res.json.firstCall.args[0];\nexpect(responseArg).to.deep.equal({\n  statusCode: 200,\n  success: true,\n  data: notes,\n  message: \"Archived Notes\"\n});",
+                  "err": {},
+                  "uuid": "aed3598e-d5d6-4413-97bd-086ce6bfe1b6",
+                  "parentUUID": "5cba7ff1-bb18-4607-8607-9e38f5c6de5e",
+                  "isHook": false,
+                  "skipped": false
+                }
+              ],
+              "suites": [],
+              "passes": [
+                "aed3598e-d5d6-4413-97bd-086ce6bfe1b6"
+              ],
+              "failures": [],
+              "pending": [],
+              "skipped": [],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "625cfb9e-0dba-4ae6-ba06-56658b13a57b",
+              "title": "getAllNote",
+              "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+              "file": "\\src\\Test\\NoteTestCase.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should return all notes successfully",
+                  "fullTitle": "Note Controller Tests getAllNote should return all notes successfully",
+                  "timedOut": false,
+                  "duration": 2,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = {};\nconst notes = [{ _id: 'note1' }, { _id: 'note2' }];\nmockNoteModel.find.resolves(notes);\nawait getAllNote(mockNoteModel)(req, res);\nconst responseArg = res.json.firstCall.args[0];\nexpect(responseArg).to.deep.equal({\n  statusCode: 200,\n  success: true,\n  data: notes,\n  message: \"All Notes\"\n});",
+                  "err": {},
+                  "uuid": "8643c1ba-7f3f-4aa0-bd17-4f886277e669",
+                  "parentUUID": "625cfb9e-0dba-4ae6-ba06-56658b13a57b",
+                  "isHook": false,
+                  "skipped": false
+                }
+              ],
+              "suites": [],
+              "passes": [
+                "8643c1ba-7f3f-4aa0-bd17-4f886277e669"
+              ],
+              "failures": [],
+              "pending": [],
+              "skipped": [],
+              "duration": 2,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "c435ae42-fb15-4cf8-b54d-6b7ecdd76f04",
+              "title": "deleteNote",
+              "fullFile": "D:\\Note-App-10pShine\\Backend\\src\\Test\\NoteTestCase.js",
+              "file": "\\src\\Test\\NoteTestCase.js",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should delete note successfully",
+                  "fullTitle": "Note Controller Tests deleteNote should delete note successfully",
+                  "timedOut": false,
+                  "duration": 1,
+                  "state": "passed",
+                  "speed": "fast",
+                  "pass": true,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "req = { user: { _id: 'user123' }, query: { id: 'note123' } };\nmockNoteModel.findOneAndDelete.resolves(mockNote);\nawait deleteNote(mockNoteModel)(req, res);\nconst responseArg = res.json.firstCall.args[0];\nexpect(responseArg).to.deep.equal({\n  statusCode: 200,\n  success: true,\n  data: {},\n  message: \"Note Deleted Successfully\"\n});",
+                  "err": {},
+                  "uuid": "0428c1bc-c26d-4cb6-8172-0976ba7d645b",
+                  "parentUUID": "c435ae42-fb15-4cf8-b54d-6b7ecdd76f04",
+                  "isHook": false,
+                  "skipped": false
+                }
+              ],
+              "suites": [],
+              "passes": [
+                "0428c1bc-c26d-4cb6-8172-0976ba7d645b"
+              ],
+              "failures": [],
+              "pending": [],
+              "skipped": [],
+              "duration": 1,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            }
+          ],
+          "passes": [],
+          "failures": [],
+          "pending": [],
+          "skipped": [],
+          "duration": 0,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 2000
+        }
+      ],
+      "passes": [],
+      "failures": [],
+      "pending": [],
+      "skipped": [],
+      "duration": 0,
+      "root": true,
+      "rootEmpty": true,
+      "_timeout": 2000
+    }
+  ],
+  "meta": {
+    "mocha": {
+      "version": "11.7.5"
+    },
+    "mochawesome": {
+      "options": {
+        "quiet": false,
+        "reportFilename": "mochawesome",
+        "saveHtml": true,
+        "saveJson": true,
+        "consoleReporter": "spec",
+        "useInlineDiffs": false,
+        "code": true
+      },
+      "version": "7.1.4"
+    },
+    "marge": {
+      "options": null,
+      "version": "6.3.2"
+    }
+  }
+}

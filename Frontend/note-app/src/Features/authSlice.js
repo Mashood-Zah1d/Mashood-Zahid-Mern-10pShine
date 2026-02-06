@@ -10,8 +10,8 @@
         initialState,
         reducers:{
             login: (state,action) => {
-                state.userData=action.payload,
-                state.authStatus=true
+                state.userData=action.payload;
+                state.authStatus=true;
             },
             logout: (state,action) => {
             state.userData=null;

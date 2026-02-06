@@ -1,205 +1,145 @@
-import mongoose from "mongoose";
-import ApiError from "../Utils/ApiError.js";
-import { asyncFunction } from "../Utils/AsyncFunction.js";
 import Note from "../Model/Note.Model.js";
+import ApiError from "../Utils/ApiError.js";
 import ApiResponse from "../Utils/ApiResponse.js";
 
-export const CreateNote = asyncFunction(async (req,res)=>{
-    // get note details from body
-    // check if detail is complete 
-    // make database entry 
-    // if any error return the error 
-    // else return successful result 
-    const {title,content,tags} = req.body;
+// Create Note
+export const CreateNote = (NoteModel = Note) => async (req, res) => {
+  const { title, content, tags, isPublic } = req.body;
 
-    if(!(title&&content)){
-        throw new ApiError(400,"Please Provide Complete Details");
-    }
-    const user = req.user;
+  if (!title || !content) {
+    throw new ApiError(400, "Please Provide Complete Details");
+  }
 
-   const result=await Note.create({title,content,tags,userId:user._id,isPublic: false });
+  const user = req.user;
 
-   console.log(result);
-   
+  const note = await NoteModel.create({
+    title,
+    content,
+    tags,
+    userId: user._id,
+    isPublic,
+  });
 
-   return res.status(200).json(new ApiResponse(201,result,"Note Created SucessFully"));
-});
+  return res.status(201).json(new ApiResponse(201, note, "Note Created Successfully"));
+};
 
-export const  getEditNoteInfo = asyncFunction(async (req,res)=>{
-   //Get Note Id From Frontend As Url Parameter
-   // Check If We recived The Id
-   //If Id Found Search For The Note
-   //If No Note Found That Id Throw Error
-   //If Note Found Return Data
-   
-   const id = req.query.id;
-   
-   if(!id)
-    {
-        throw new ApiError(400,"Invalid Information Passed");
-    }
+// Get Note by ID for Edit
+export const getEditNoteInfo = (NoteModel = Note) => async (req, res) => {
+  const id = req.query.id;
+  if (!id) throw new ApiError(400, "Invalid Information Passed");
 
-   const note = await Note.findById(id);
-   
-   if(!note){
-    throw new ApiError(404,"Unable To Find User Node");
-   }
-    
-   return res.status(200).json(new ApiResponse(200,note,"Note Found SuccessFully"));
-});
+  const note = await NoteModel.findById(id);
+  if (!note) throw new ApiError(404, "Unable To Find User Note");
 
-export const editNoteInfo = asyncFunction(async(req,res)=>{
-    const {id,title,content,tags} = req.body;
+  return res.status(200).json(new ApiResponse(200, note, "Note Found Successfully"));
+};
 
-    if(!(id||title||content||tags)){
-        throw new ApiError(400,"Atleast One Change Required To Edit!");
-    }
-    
-    const note = await Note.findById(id);
+// Get Note by ID
+export const getNoteById = (NoteModel = Note) => async (req, res) => {
+  const id = req.query.id;
+  if (!id) throw new ApiError(400, "Invalid Information Passed");
 
-    if(!note){
-        throw new Api(400,"Unable To Find Note!");
-    }
-    
-    if(!(note.title!==title || note.content!==content )){
-        throw new ApiError(400,"Atleast One Change Is Required To Edit");
-    }
+  const note = await NoteModel.findById(id);
+  if (!note) throw new ApiError(404, "Unable To Find User Note");
 
-    const result = await Note.findByIdAndUpdate(id,{title,content,tags});
-    
-    return res.status(200).json(new ApiResponse(200,result,"Note Edited SucessFully"));
-})
+  return res.status(200).json(new ApiResponse(200, note, "Note Found Successfully"));
+};
 
-export const isArchived = asyncFunction(async (req,res)=>{
-   const id = req.query.id;
-   
-   if(!id){
-    throw new ApiError(400,"Incomplete Info Passed!");
-   }
+// Edit Note
+export const editNoteInfo = (NoteModel = Note) => async (req, res) => {
+  const { id, title, content, tags, isPublic } = req.body;
+  if (!id) throw new ApiError(400, "Note ID is required");
 
-   const note = await Note.findById(id);
+  const note = await NoteModel.findById(id);
+  if (!note) throw new ApiError(404, "Unable To Find Note!");
 
-   if(!note){
-    throw new ApiError(404,"Note Not Found!");
-   }
+  const updatedData = { title, content, tags, isPublic };
+  const updatedNote = await NoteModel.findByIdAndUpdate(id, updatedData, { new: true });
 
-    note.isArchived = !note.isArchived;
-    await note.save({validateBeforeSave:false});
-    
-    
-    return res.status(200).json(new ApiResponse(200,note,"note is Archived/unArchived Successfully"))
-    
-})
+  return res.status(200).json(new ApiResponse(200, updatedNote, "Note Edited Successfully"));
+};
 
-export const isPinned = asyncFunction(async (req,res)=>{
-   const id = req.query.id;
-   
-   if(!id){
-    throw new ApiError(400,"Incomplete Info Passed!");
-   }
+// Toggle Archived
+export const isArchived = (NoteModel = Note) => async (req, res) => {
+  const id = req.query.id;
+  if (!id) throw new ApiError(400, "Incomplete Info Passed!");
 
-   const note = await Note.findById(id);
+  const note = await NoteModel.findById(id);
+  if (!note) throw new ApiError(404, "Note Not Found!");
 
-   if(!note){
-    throw new ApiError(404,"Note Not Found!");
-   }
+  note.isArchived = !note.isArchived;
+  await note.save({ validateBeforeSave: false });
 
-    note.isPinned = !note.isPinned;
-    await note.save({validateBeforeSave:false});
-    
-    return res.status(200).json(new ApiResponse(200,note,"note is Pin/unPin Successfully"));
-})
+  return res.status(200).json(new ApiResponse(200, note, "Note Archived/Unarchived Successfully"));
+};
 
-export const isPublic = asyncFunction(async (req,res)=>{
-   const id = req.query.id;
-   
-   if(!id){
-    throw new ApiError(400,"Incomplete Info Passed!");
-   }
+// Toggle Pinned
+export const isPinned = (NoteModel = Note) => async (req, res) => {
+  const id = req.query.id;
+  if (!id) throw new ApiError(400, "Incomplete Info Passed!");
 
-   const note = await Note.findById(id);
+  const note = await NoteModel.findById(id);
+  if (!note) throw new ApiError(404, "Note Not Found!");
 
-   if(!note){
-    throw new ApiError(404,"Note Not Found!");
-   }
+  note.isPinned = !note.isPinned;
+  await note.save({ validateBeforeSave: false });
 
-    note.isPublic = !note.isPublic;
-    await note.save({validateBeforeSave:false});
-    
-    return res.status(200).json(new ApiResponse(200,note,"note is Private/Public Successfully"));
-})
+  return res.status(200).json(new ApiResponse(200, note, "Note Pinned/Unpinned Successfully"));
+};
 
-export const showPublicNote = asyncFunction(async (req,res)=>{
-    const publicNotes = await Note.find(
-        {
-            userId : req.user._id,
-            isPublic:true
-        }
-    )
-    
-    if(!publicNotes){
-        throw new ApiError(404,"No Archived Notes Found");
-    }
-    return res.status(200).json(new ApiResponse(200,publicNotes,"Public Notes"));
-})
+// Toggle Public
+export const isPublic = (NoteModel = Note) => async (req, res) => {
+  const id = req.query.id;
+  if (!id) throw new ApiError(400, "Incomplete Info Passed!");
 
-export const showPrivateNote = asyncFunction(async (req,res)=>{
-    const privateNotes = await Note.find(
-        {
-            userId : req.user._id,
-            isPublic:false
-        }
-    )
-    
-    if(!privateNotes){
-        throw new ApiError(404,"No Archived Notes Found");
-    }
-    return res.status(200).json(new ApiResponse(200,publicNotes,"Public Notes"));
-})
+  const note = await NoteModel.findById(id);
+  if (!note) throw new ApiError(404, "Note Not Found!");
 
-export const showArchived = asyncFunction(async (req,res)=>{
-    const archivedNotes = await Note.find(
-        {
-            userId : req.user._id,
-            isArchived:true
-        }
-    )
-    
-    if(!archivedNotes){
-        throw new ApiError(404,"No Archived Notes Found");
-    }
-    return res.status(200).json(new ApiResponse(200,archivedNotes,"Archived Notes"));
-})
+  note.isPublic = !note.isPublic;
+  await note.save({ validateBeforeSave: false });
 
-export const getAllNote = asyncFunction(async(req,res)=>{
-    const AllPost = await Note.find(
-        {userId : req.user._id}
-    );
+  return res.status(200).json(new ApiResponse(200, note, "Note Public/Private Toggled Successfully"));
+};
 
-    if(!AllPost){
-    throw new ApiError(404,"No Note Found !!");
-    }
+// Show Public Notes
+export const showPublicNote = (NoteModel = Note) => async (req, res) => {
+  const notes = await NoteModel.find({ userId: req.user._id, isPublic: true });
+  if (!notes || notes.length === 0) throw new ApiError(404, "No Public Notes Found");
 
-    return res.status(200).json(new ApiResponse(200,AllPost,"All Note By The User"));
-});
+  return res.status(200).json(new ApiResponse(200, notes, "Public Notes"));
+};
 
-export const deleteNote = asyncFunction(async(req,res)=>{
-    const noteId = req.query.id;
+// Show Private Notes
+export const showPrivateNote = (NoteModel = Note) => async (req, res) => {
+  const notes = await NoteModel.find({ userId: req.user._id, isPublic: false });
+  if (!notes || notes.length === 0) throw new ApiError(404, "No Private Notes Found");
 
-    if(!noteId){
-        throw new ApiError(400,"Need Id To Delete Post");
-    }
+  return res.status(200).json(new ApiResponse(200, notes, "Private Notes"));
+};
 
-    const result = await Note.findOneAndDelete(
-        {
-            userId:req.user._id,
-            _id:noteId
-        }
-    );
+// Show Archived Notes
+export const showArchived = (NoteModel = Note) => async (req, res) => {
+  const notes = await NoteModel.find({ userId: req.user._id, isArchived: true });
+  if (!notes || notes.length === 0) throw new ApiError(404, "No Archived Notes Found");
 
-    if(!result){
-        throw new ApiError(500,"SomeThing Went Wrong Deleting Post");
-    }
+  return res.status(200).json(new ApiResponse(200, notes, "Archived Notes"));
+};
 
-    return res.status(200).json(new ApiError(200,"Note Deleted Successfuly"));
-})
+// Get All Notes
+export const getAllNote = (NoteModel = Note) => async (req, res) => {
+  const notes = await NoteModel.find();
+  if (!notes || notes.length === 0) throw new ApiError(404, "No Notes Found");
+
+  return res.status(200).json(new ApiResponse(200, notes, "All Notes"));
+};
+
+// Delete Note
+export const deleteNote = (NoteModel = Note) => async (req, res) => {
+  const id = req.query.id;
+  if (!id) throw new ApiError(400, "Note ID is required");
+
+  const deletedNote = await NoteModel.findOneAndDelete({ userId: req.user._id, _id: id });
+  if (!deletedNote) throw new ApiError(500, "Failed to Delete Note");
+
+  return res.status(200).json(new ApiResponse(200, {}, "Note Deleted Successfully"));
+};
